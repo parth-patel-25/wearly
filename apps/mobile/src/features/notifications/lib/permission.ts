@@ -31,12 +31,14 @@ export async function ensureAndroidChannel(): Promise<void> {
     return;
   }
   try {
+    // Do not pass `sound: "default"`: Android treats every string here as a
+    // custom raw resource name, so it logs a "Custom sound not found" error.
+    // Omitting `sound` is what selects the system default notification sound.
     await setNotificationChannelAsync(NOTIFICATION_CHANNEL_ID, {
       description: "Booking updates, meetups and return reminders.",
       importance: AndroidImportance.DEFAULT,
       lightColor: "#C54B75",
       name: "Rental updates",
-      sound: "default",
       vibrationPattern: [0, 250, 250, 250],
     });
   } catch {
