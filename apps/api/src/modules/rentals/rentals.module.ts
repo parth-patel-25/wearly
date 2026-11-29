@@ -1,5 +1,6 @@
 import { Module } from "@nestjs/common";
 import { PaymentsModule } from "../../core/payments/payments.module.js";
+import { NotificationsModule } from "../notifications/notifications.module.js";
 import { RentalActionsController } from "./rental-actions.controller.js";
 import { RentalHandoverController } from "./rental-handover.controller.js";
 import { RentalHandoverService } from "./rental-handover.service.js";
@@ -19,7 +20,7 @@ import { RentalsService } from "./rentals.service.js";
     RentalActionsController,
     RentalHandoverController,
   ],
-  imports: [PaymentsModule],
+  imports: [PaymentsModule, NotificationsModule],
   providers: [
     RentalHandoverService,
     RentalLifecycleService,

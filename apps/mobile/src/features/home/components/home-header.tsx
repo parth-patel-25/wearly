@@ -1,5 +1,5 @@
+import { NotificationBell } from "@features/notifications/components/notification-bell";
 import { Avatar } from "@wearly/ui-native/avatar";
-import { IconButton } from "@wearly/ui-native/button";
 import { Text } from "@wearly/ui-native/text";
 import { Pressable, View } from "react-native";
 
@@ -17,6 +17,7 @@ interface HomeHeaderProps {
   name: string | null;
   onNotifications: () => void;
   onProfile: () => void;
+  unreadCount: number;
 }
 
 function greetingFor(date = new Date()): string {
@@ -35,6 +36,7 @@ export function HomeHeader({
   name,
   onNotifications,
   onProfile,
+  unreadCount,
 }: HomeHeaderProps) {
   const displayName = name?.split(" ")[0] ?? "Stylist";
   const greeting = `${greetingFor()}, ${displayName} 👋`;
@@ -58,12 +60,7 @@ export function HomeHeader({
           What are you dressing for?
         </Text>
       </View>
-      <IconButton
-        accessibilityLabel="Notifications"
-        icon="bell"
-        onPress={onNotifications}
-        variant="outline"
-      />
+      <NotificationBell count={unreadCount} onPress={onNotifications} />
     </View>
   );
 }

@@ -17,6 +17,7 @@ import {
   PAYMENT_PROVIDER,
   type PaymentProvider,
 } from "../../core/payments/payment-provider.js";
+import { RentalNotificationEventsService } from "../notifications/rental-notification-events.service.js";
 import { assertDatesAvailable } from "./rental-availability.js";
 import { RentalReadService } from "./rental-read.service.js";
 
@@ -26,6 +27,7 @@ const RESPONSE_WINDOW_MS = 48 * 60 * 60 * 1000;
 export class RentalsService {
   constructor(
     @Inject(PAYMENT_PROVIDER) private readonly payments: PaymentProvider,
+    private readonly notifications: RentalNotificationEventsService,
     private readonly read: RentalReadService
   ) {}
 
@@ -86,6 +88,7 @@ export class RentalsService {
     });
 
     const respondByAt = new Date(Date.now() + RESPONSE_WINDOW_MS);
+    let notificationIds: string[] = [];
 
     const [rental] = await db.transaction(async (tx) => {
       const [created] = await tx
@@ -126,9 +129,11 @@ export class RentalsService {
         type: RENTAL_ACTIONS.REQUEST,
       });
 
+      notificationIds = await this.notifications.onRequestCreated(tx, created);
       return [created] as const;
     });
 
+    await this.notifications.dispatch(notificationIds);
     return this.read.detail(rental.id, renterId);
   }
 }

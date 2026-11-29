@@ -65,8 +65,12 @@ stays unticked — a destination is never shown with fake data.
       Depends on: listing creation/management (Phase 3 listing flow).
 - [ ] Rental and return status.
       Depends on: the rental lifecycle endpoints (state machine already exists).
-- [ ] Notifications — supported notification preferences.
-      Depends on: notification settings storage + delivery infrastructure.
+- [ ] Rental activity — the attention list at `/activity`, now reached from
+      Profile instead of the Home bell. Depends on: the rentals list (shipped).
+- [ ] Notifications — the `/notifications` inbox, per-category preferences and
+      quiet hours at `/settings/notifications`. Depends on the delivery
+      infrastructure in `docs/NOTIFICATIONS_ARCHITECTURE.md`; ticked only when
+      the API, inbox and settings screen are all live.
 - [ ] Payment methods — payment-provider-backed methods.
       Depends on: a real payment provider; the interface and placeholder exist,
       but no money moves.
@@ -75,9 +79,12 @@ stays unticked — a destination is never shown with fake data.
 and lender agree on a public place, and Wearly never stores a home address. If
 delivery returns as a fulfilment method later, this row comes back with it.
 
-Suggested order: My rentals → Rental/return status → My listings → Notifications
-→ Payment methods. The first two share the rental lifecycle; listings depend on
-the listing flow; payment and notifications depend on external providers.
+Suggested order: My rentals → Rental/return status → My listings → Rental
+activity → Notifications → Payment methods. The first two share the rental
+lifecycle; listings depend on the listing flow; payment and push delivery depend
+on external providers. The inbox is deliberately independent of FCM/APNs: it
+works as soon as the API tables exist, and tray push switches on when the EAS
+credentials are added.
 
 ## Phase 3 — Future marketplace capabilities
 

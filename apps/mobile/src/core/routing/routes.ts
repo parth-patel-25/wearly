@@ -26,6 +26,10 @@ export const ROUTES = {
    */
   home: "/(tabs)",
   list: "/(tabs)/list",
+  /** Booking/retention switches, quiet hours and the OS permission state. */
+  notificationSettings: "/settings/notifications",
+  /** Server-backed notification inbox. The Home bell opens this, not Activity. */
+  notifications: "/notifications",
   product: (pieceId: string): `/product/${string}` => `/product/${pieceId}`,
   profile: "/(tabs)/profile",
   rental: (rentalId: string): `/rental/${string}` => `/rental/${rentalId}`,

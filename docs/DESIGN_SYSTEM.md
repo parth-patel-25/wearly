@@ -628,6 +628,32 @@ signals `hasClosed` — so dismissal is a transition, never a pop. Top offset is
 the state without movement. It leaves three ways: swipe, tap (the whole surface
 is a `Pressable`), and the auto-dismiss clock.
 
+### Notification surfaces
+
+The inbox and its settings use existing primitives; there is no second visual
+language for notifications.
+
+**Row.** A `Card` at the standard radius, `p-4`, with a leading type glyph on a
+`bg-muted` disc, a `bodyMd`/`font-medium` title, a one-line `bodySm`
+`text-muted-foreground` body (`numberOfLines={1}`), and `caption`
+`text-muted-foreground` relative time. Unread is a 6px `bg-primary` dot beside
+the time, never a coloured card — the row is content, not an alert. A read row
+does not dim its title; the dot is the only difference, so contrast stays
+accessible. Rows are separated by `gap-3`, not borders, and the whole row is one
+press target that opens the referenced screen.
+
+**Badge.** The Home bell carries a small `bg-primary` count badge in
+`primary-foreground` (`caption`, `rounded-pill`, minimum 18pt). No count means no
+badge; "9+" is the ceiling. The badge never animates a number, and it is hidden
+from the screen reader in favour of the button's label ("Notifications, 3
+unread").
+
+**Primer and settings.** Both follow the sheet and form contracts: a
+`BottomSheet` for the primer with a title, a three-line value list and a primary
+"Turn on notifications" beside a quiet "Not now"; the settings screen uses
+`Card` groups with `Switch` rows, `bodySm` explanatory copy under each group, and
+the same immediate-save + information-tone confirmation as the rest of Profile.
+
 ---
 
 ## 10. Mobile rules
@@ -1049,6 +1075,7 @@ Never introduce a second styling system, and never add a component library.
 
 | Date | Change |
 | --- | --- |
+| 2026-11-26 | Notification surfaces defined (§9): inbox rows as `Card` + unread dot, a count badge on the Home bell, and a primer/settings pattern built from the existing `BottomSheet`, `Card` and `Switch` primitives. No new component library, no second visual language. |
 | 2026-11-23 | `Button` width contract fixed: the forced `w-full` is gone (the layout contract is now documented at §9 — "in a column its parent's default `stretch` still makes it full-width, while in a `flex-row` it sizes to its label"). The `className` prop lets callers opt into other widths. `RentalCard`: the square thumbnail no longer self-stretches, the footer carries the renter `Avatar` (photo or initials) beside the counterparty name, and the Open/Review request button is content-sized. `ProductCard` gains `notice` — the "No longer available" badge used by the Saved grid. §9. |
 | 2026-11-17 | Onboarding step 1 restructured to the reference layout: the hero goes full-bleed edge-to-edge — pink gradient backdrop spanning the whole top, the shopping-spree cutout anchored to its bottom edge (transparent-background cutout swapped in, rendered `contentFit="contain"` + `contentPosition="bottom"` so the subject stands on the sheet's curve), subtle wash kept over the photograph — and the headline/support/swipe block becomes a `bg-background` sheet whose top edge is a **full-width dome curve** (SVG quadratic, ~43dp rise from each side edge to the centre, fill resolved through `useCSSVariable` so it stays theme-aware), overlapping the photo by the same 43dp. A border radius cannot paint that shape — it only rounds corners — so the curve is drawn, not radiused. The sheet body's background is a subtle diagonal tint — background at the top-left deepening to faint pink at the bottom-right — carried by the body itself so the colour sits behind the content, never over it, and the dome curve carries the same diagonal so no part of the sheet reads as untinted white. The photo wash runs the opposite diagonal — deepest at the top-right, fading to the bottom-left. The dome path carries a subtle SVG drop shadow so the curve reads as a soft elevated edge (native shadow props can't follow a drawn curve). The intro branch drops the gutter wrapper and `Screen` gains an `edges` pass-through so the gradient can reach the status bar; steps 2/3 keep their padding. `Media` reverts to its original contract — the hero composes its own layers instead. §10. |
 

@@ -20,11 +20,16 @@ import { ProfileStyle } from "./profile-style";
  */
 
 export interface ProfileHeaderProps {
+  onOpenActivity: () => void;
   onOpenRentals: () => void;
   onSignIn: () => void;
 }
 
-export function ProfileHeader({ onOpenRentals, onSignIn }: ProfileHeaderProps) {
+export function ProfileHeader({
+  onOpenActivity,
+  onOpenRentals,
+  onSignIn,
+}: ProfileHeaderProps) {
   const { state } = useSession();
 
   const profileState: ProfileState = {
@@ -44,7 +49,10 @@ export function ProfileHeader({ onOpenRentals, onSignIn }: ProfileHeaderProps) {
       />
 
       {state.sessionStatus === "unauthenticated" ? null : (
-        <ProfileRentals onPress={onOpenRentals} />
+        <ProfileRentals
+          onOpenActivity={onOpenActivity}
+          onPress={onOpenRentals}
+        />
       )}
 
       <ProfileProgressPanel state={profileState} />

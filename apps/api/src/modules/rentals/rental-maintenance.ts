@@ -3,18 +3,23 @@ import { db } from "@wearly/db/client";
 import { rentalEvents, rentals } from "@wearly/db/schema/rentals";
 import { RENTAL_ACTIONS, RENTAL_STATUSES } from "@wearly/shared/enums";
 import { and, eq, lt, lte } from "drizzle-orm";
+import { RentalNotificationEventsService } from "../notifications/rental-notification-events.service.js";
 import { RentalPaymentService } from "./rental-payments.service.js";
 
 /**
  * Lazy lifecycle maintenance.
  *
- * This phase has no scheduler, so the two time-based transitions run when a
- * rental list or detail is read. They are idempotent and status-guarded, so a
- * worker can replace them later without changing behaviour.
+ * The two time-based transitions run when a rental list or detail is read, and
+ * the scheduler covers the same ground for rentals nobody opened. They are
+ * idempotent and status-guarded, so both paths can run without a double
+ * transition or a duplicate notification.
  */
 @Injectable()
 export class RentalMaintenanceService {
-  constructor(private readonly payments: RentalPaymentService) {}
+  constructor(
+    private readonly notifications: RentalNotificationEventsService,
+    private readonly payments: RentalPaymentService
+  ) {}
 
   async run(): Promise<void> {
     await Promise.all([this.expireStaleRequests(), this.flagDueReturns()]);
@@ -33,6 +38,7 @@ export class RentalMaintenanceService {
       )
       .limit(50);
 
+    const notificationIds: string[] = [];
     await Promise.all(
       stale.map(async (row) => {
         const paymentPatch = await this.payments.void(row);
@@ -63,35 +69,49 @@ export class RentalMaintenanceService {
             toStatus: RENTAL_STATUSES.EXPIRED,
             type: RENTAL_ACTIONS.EXPIRE,
           });
+
+          notificationIds.push(
+            ...(await this.notifications.onRequestExpired(tx, updated))
+          );
         });
       })
     );
+
+    await this.notifications.dispatch(notificationIds);
   }
 
   private async flagDueReturns(): Promise<void> {
-    const due = await db
-      .update(rentals)
-      .set({ status: RENTAL_STATUSES.RETURN_PENDING, updatedAt: new Date() })
-      .where(
-        and(
-          eq(rentals.status, RENTAL_STATUSES.ACTIVE),
-          lte(rentals.returnDueAt, new Date())
+    let notificationIds: string[] = [];
+
+    await db.transaction(async (tx) => {
+      const due = await tx
+        .update(rentals)
+        .set({ status: RENTAL_STATUSES.RETURN_PENDING, updatedAt: new Date() })
+        .where(
+          and(
+            eq(rentals.status, RENTAL_STATUSES.ACTIVE),
+            lte(rentals.returnDueAt, new Date())
+          )
         )
-      )
-      .returning({ id: rentals.id });
+        .returning();
 
-    if (due.length === 0) {
-      return;
-    }
+      if (due.length === 0) {
+        return;
+      }
 
-    await db.insert(rentalEvents).values(
-      due.map(({ id }) => ({
-        fromStatus: RENTAL_STATUSES.ACTIVE,
-        metadata: { reason: "return date reached" },
-        rentalId: id,
-        toStatus: RENTAL_STATUSES.RETURN_PENDING,
-        type: RENTAL_ACTIONS.RETURN_DUE,
-      }))
-    );
+      await tx.insert(rentalEvents).values(
+        due.map(({ id }) => ({
+          fromStatus: RENTAL_STATUSES.ACTIVE,
+          metadata: { reason: "return date reached" },
+          rentalId: id,
+          toStatus: RENTAL_STATUSES.RETURN_PENDING,
+          type: RENTAL_ACTIONS.RETURN_DUE,
+        }))
+      );
+
+      notificationIds = await this.notifications.onReturnsFlagged(tx, due);
+    });
+
+    await this.notifications.dispatch(notificationIds);
   }
 }

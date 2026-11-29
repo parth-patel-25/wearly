@@ -14,6 +14,7 @@ import {
   RENTAL_STATUSES,
 } from "@wearly/shared/enums";
 import { and, desc, eq } from "drizzle-orm";
+import { RentalNotificationEventsService } from "../notifications/rental-notification-events.service.js";
 import { loadRentalForParticipant } from "./rental-access.js";
 import { RentalPaymentService } from "./rental-payments.service.js";
 import {
@@ -30,6 +31,7 @@ const NO_SHOW_GRACE_MS = 30 * 60 * 1000;
 @Injectable()
 export class RentalHandoverService {
   constructor(
+    private readonly notifications: RentalNotificationEventsService,
     private readonly payments: RentalPaymentService,
     private readonly read: RentalReadService
   ) {}
@@ -61,8 +63,9 @@ export class RentalHandoverService {
     const paymentPatch = await this.payments.capture(loaded.rental);
     const activatedAt = new Date();
 
+    let notificationIds: string[] = [];
     await db.transaction(async (tx) => {
-      await applyRentalTransition(
+      const updated = await applyRentalTransition(
         tx,
         loaded,
         transition,
@@ -76,8 +79,14 @@ export class RentalHandoverService {
         },
         { days: loaded.rental.days }
       );
+      notificationIds = await this.notifications.onHandoverConfirmed(
+        tx,
+        updated,
+        userId
+      );
     });
 
+    await this.notifications.dispatch(notificationIds);
     return this.read.detail(id, userId);
   }
 

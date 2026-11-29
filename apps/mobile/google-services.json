@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "573141182165",
+    "project_id": "wearly-e8d61",
+    "storage_bucket": "wearly-e8d61.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:573141182165:android:bb87edc63721ba3c6f245c",
+        "android_client_info": {
+          "package_name": "com.parthpatel25.wearly"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCKLMCxQqbK0Q4vZ5MDMTk4UPJycqaR_Z0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

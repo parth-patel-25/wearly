@@ -12,6 +12,7 @@ import type {
 } from "@wearly/shared/api/types";
 import { MEETUP_STATUSES, RENTAL_ACTIONS } from "@wearly/shared/enums";
 import { and, eq, inArray } from "drizzle-orm";
+import { RentalNotificationEventsService } from "../notifications/rental-notification-events.service.js";
 import { loadRentalForParticipant } from "./rental-access.js";
 import {
   applyRentalTransition,
@@ -22,7 +23,10 @@ import { RentalReadService } from "./rental-read.service.js";
 /** Meetup negotiation and arrival. Every place is a public place. */
 @Injectable()
 export class RentalMeetupService {
-  constructor(private readonly read: RentalReadService) {}
+  constructor(
+    private readonly notifications: RentalNotificationEventsService,
+    private readonly read: RentalReadService
+  ) {}
 
   async propose(
     id: string,
@@ -36,6 +40,7 @@ export class RentalMeetupService {
       throw new BadRequestException("Choose a meetup time in the future");
     }
 
+    let notificationIds: string[] = [];
     await db.transaction(async (tx) => {
       await tx
         .update(meetupProposals)
@@ -52,18 +57,21 @@ export class RentalMeetupService {
 
       const proposalId = randomUUID();
 
-      await tx.insert(meetupProposals).values({
-        areaLabel: input.areaLabel,
-        id: proposalId,
-        note: input.note,
-        placeName: input.placeName,
-        proposedById: userId,
-        rentalId: id,
-        scheduledAt: new Date(input.scheduledAt),
-        status: MEETUP_STATUSES.PROPOSED,
-      });
+      const [proposal] = await tx
+        .insert(meetupProposals)
+        .values({
+          areaLabel: input.areaLabel,
+          id: proposalId,
+          note: input.note,
+          placeName: input.placeName,
+          proposedById: userId,
+          rentalId: id,
+          scheduledAt: new Date(input.scheduledAt),
+          status: MEETUP_STATUSES.PROPOSED,
+        })
+        .returning();
 
-      await applyRentalTransition(
+      const updated = await applyRentalTransition(
         tx,
         loaded,
         transition,
@@ -71,8 +79,17 @@ export class RentalMeetupService {
         {},
         { proposalId }
       );
+
+      if (proposal) {
+        notificationIds = await this.notifications.onMeetupProposed(
+          tx,
+          updated,
+          proposal
+        );
+      }
     });
 
+    await this.notifications.dispatch(notificationIds);
     return this.read.detail(id, userId);
   }
 
@@ -107,6 +124,7 @@ export class RentalMeetupService {
       );
     }
 
+    let notificationIds: string[] = [];
     await db.transaction(async (tx) => {
       const [confirmed] = await tx
         .update(meetupProposals)
@@ -123,7 +141,7 @@ export class RentalMeetupService {
         throw new BadRequestException("This proposal is no longer open");
       }
 
-      await applyRentalTransition(
+      const updated = await applyRentalTransition(
         tx,
         loaded,
         transition,
@@ -131,8 +149,16 @@ export class RentalMeetupService {
         {},
         { proposalId }
       );
+
+      notificationIds = await this.notifications.onMeetupConfirmed(
+        tx,
+        updated,
+        confirmed,
+        userId
+      );
     });
 
+    await this.notifications.dispatch(notificationIds);
     return this.read.detail(id, userId);
   }
 

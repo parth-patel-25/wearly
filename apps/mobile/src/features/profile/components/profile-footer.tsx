@@ -18,6 +18,7 @@ export interface ProfileFooterProps {
   isAuthenticated: boolean;
   onEditName: () => void;
   onEditPhoto: () => void;
+  onOpenNotifications: () => void;
   onSignOut: () => void;
 }
 
@@ -26,6 +27,7 @@ export function ProfileFooter({
   isAuthenticated,
   onEditName,
   onEditPhoto,
+  onOpenNotifications,
   onSignOut,
 }: ProfileFooterProps) {
   return (
@@ -36,6 +38,7 @@ export function ProfileFooter({
           hasPhoto={hasPhoto}
           onEditName={onEditName}
           onEditPhoto={onEditPhoto}
+          onOpenNotifications={onOpenNotifications}
           onSignOut={onSignOut}
         />
       ) : null}

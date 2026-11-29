@@ -1,5 +1,6 @@
 import { useSession } from "@core/providers/session-provider";
 import { ROUTES } from "@core/routing/routes";
+import { useSavedListings } from "@features/favourites/hooks/use-saved-listings";
 import { ConfirmSheet } from "@features/profile/components/confirm-sheet";
 import { EditNameSheet } from "@features/profile/components/edit-name-sheet";
 import { EditPhotoSheet } from "@features/profile/components/edit-photo-sheet";
@@ -7,7 +8,6 @@ import { ProfileFooter } from "@features/profile/components/profile-footer";
 import { ProfileHeader } from "@features/profile/components/profile-header";
 import { useSignOut } from "@features/profile/hooks/use-sign-out";
 import { useCatalogueGrid } from "@shared/hooks/use-catalogue-grid";
-import { useSavedListings } from "@features/favourites/hooks/use-saved-listings";
 import { EmptyState } from "@wearly/ui-native/display";
 import { ProductGrid } from "@wearly/ui-native/product-grid";
 import { useRouter } from "expo-router";
@@ -61,11 +61,13 @@ export default function ProfileScreen() {
             isAuthenticated={state.isAuthenticated}
             onEditName={() => setEditNameOpen(true)}
             onEditPhoto={() => setEditPhotoOpen(true)}
+            onOpenNotifications={() => router.push(ROUTES.notificationSettings)}
             onSignOut={() => setSignOutOpen(true)}
           />
         }
         header={
           <ProfileHeader
+            onOpenActivity={() => router.push(ROUTES.activity)}
             onOpenRentals={() => router.push(ROUTES.rentals)}
             onSignIn={() => router.push(ROUTES.signIn)}
           />

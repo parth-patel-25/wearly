@@ -92,7 +92,7 @@ export default function HomeScreen() {
   }, [rentals, state.isAuthenticated]);
   const open = (id: string) => router.push(ROUTES.product(id));
   const toProfile = () => router.navigate(ROUTES.profile);
-  const toActivity = () => router.push(ROUTES.activity);
+  const toNotifications = () => router.push(ROUTES.notifications);
   // Home search is an entry point: hand off to Discover focused, with no
   // local filtering. `q` (even empty) is the focus signal.
   const toDiscover = () =>
@@ -109,7 +109,10 @@ export default function HomeScreen() {
         stickyHeaderIndices={[1]}
       >
         <View>
-          <HomeIntroCard onNotifications={toActivity} onProfile={toProfile} />
+          <HomeIntroCard
+            onNotifications={toNotifications}
+            onProfile={toProfile}
+          />
         </View>
         {/* The pinned strip: the white bottom half of the header card,
             rounded on the bottom corners only. `pt-4` stays constant in both

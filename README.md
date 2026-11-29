@@ -33,9 +33,24 @@ packages/
   tsconfig/      base TypeScript configs
 docs/
   DESIGN_SYSTEM.md    the design system: philosophy, tokens, rules, do/don't
+  NOTIFICATIONS_ARCHITECTURE.md   notification layers, tables, events, delivery
+  NOTIFICATIONS_PLAN.md           phased build checklist + live status
   auth-and-database.md   the Drizzle + Supabase + Better Auth decision record
   auth-and-admin-plan.md phased build checklist (auth + admin panel)
 ```
+
+## Notifications
+
+Notifications are event-driven: rental and meetup transitions emit a typed
+event, a decision layer applies priority, preferences, caps and quiet hours, a
+template renders copy and a deep link, and delivery goes to the in-app inbox
+(`/notifications`) and, once Android/iOS push credentials exist, to the device.
+`BOOKING_REQUEST_SENT` is inbox-only by design; payments only emit from a real
+provider. Chat notifications are intentionally out of scope.
+
+The build order and current status are in
+[docs/NOTIFICATIONS_PLAN.md](docs/NOTIFICATIONS_PLAN.md); the design record is
+[docs/NOTIFICATIONS_ARCHITECTURE.md](docs/NOTIFICATIONS_ARCHITECTURE.md).
 
 ## Deployment
 

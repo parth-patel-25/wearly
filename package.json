@@ -16,6 +16,7 @@
     "format": "ultracite format",
     "lint": "ultracite check",
     "lint:fix": "ultracite check --write",
+    "test": "turbo run test",
     "typecheck": "turbo run typecheck"
   },
   "devDependencies": {

@@ -1,3 +1,4 @@
+import { useNotificationsPermission } from "@core/providers/notification-provider";
 import { ROUTES, rentalFor } from "@core/routing/routes";
 import { useRental } from "@features/rental/hooks/use-rentals";
 import { listingToPiece } from "@shared/data/listing-to-piece";
@@ -11,6 +12,7 @@ import { Spinner } from "@wearly/ui-native/spinner";
 import { KeyValueRow, PriceRow } from "@wearly/ui-native/status";
 import { Text } from "@wearly/ui-native/text";
 import { useLocalSearchParams, useRouter } from "expo-router";
+import { useEffect } from "react";
 import { ScrollView, View } from "react-native";
 
 /**
@@ -25,6 +27,13 @@ export default function RequestSentScreen() {
   const { rentalId } = useLocalSearchParams<{ rentalId?: string }>();
   const id = typeof rentalId === "string" ? rentalId : "";
   const { data: rental, error, isPending, refetch } = useRental(id);
+  const { promptAfterFirstRequest } = useNotificationsPermission();
+
+  // The one moment the permission primer is allowed to appear: a request has
+  // just succeeded, so the ask is connected to something the person did.
+  useEffect(() => {
+    promptAfterFirstRequest().catch(() => undefined);
+  }, [promptAfterFirstRequest]);
 
   if (id.length === 0) {
     return (

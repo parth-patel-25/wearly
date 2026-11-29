@@ -18,6 +18,7 @@ export interface ProfileAccountProps {
   hasPhoto: boolean;
   onEditName: () => void;
   onEditPhoto: () => void;
+  onOpenNotifications: () => void;
   onSignOut: () => void;
 }
 
@@ -25,6 +26,7 @@ export function ProfileAccount({
   hasPhoto,
   onEditName,
   onEditPhoto,
+  onOpenNotifications,
   onSignOut,
 }: ProfileAccountProps) {
   return (
@@ -46,6 +48,12 @@ export function ProfileAccount({
           icon="user"
           label="Edit profile"
           onPress={onEditName}
+        />
+        <ProfileRow
+          detail="Booking updates, meetups and reminders"
+          icon="bell"
+          label="Notifications"
+          onPress={onOpenNotifications}
         />
         <ProfileRow
           icon="lock"

@@ -149,11 +149,30 @@ screens and endpoints, so they stay unticked until the UI ships.
   rentals, the Home rental card, Activity and the post-request confirmation.
   Session loading is a third state, so a signed-in cold start no longer flashes
   the guest view.
-- [x] 33 Activity — attention inbox at `/activity` (Home bell). Derived from
-  `GET /rentals?role=all`; every row maps to a real status and deep-links to
-  `/rental/[id]`. No unread state, no new backend.
+- [x] 33 Activity — attention inbox at `/activity`, reached from Profile → Your
+  rentals. Derived from `GET /rentals?role=all`; every row maps to a real status
+  and deep-links to `/rental/[id]`. No unread state, no new backend.
 - [x] 34 Home rental card — compact contextual card shown only when a rental
   needs attention; links straight to `/rental/[id]`.
+
+## Phase 2b — Notifications
+
+Architecture and events: `docs/NOTIFICATIONS_ARCHITECTURE.md`. Status:
+`docs/NOTIFICATIONS_PLAN.md`. These screens are real, account-backed surfaces —
+never a local mock of a notification the API did not send.
+
+- [ ] 35 Notifications inbox — `/notifications`, opened by the Home bell.
+  Reverse-chronological delivered notifications, unread dot + count badge,
+  relative time, empty state ("Nothing yet — rental updates will land here."),
+  tap deep-links to the referenced booking/product, mark read on open,
+  "Mark all read". Rows never show an event the API did not record.
+- [ ] 36 Notification settings — `/settings/notifications`, from Profile.
+  Booking updates and "Ideas & reminders" switches, quiet hours, and the OS
+  permission state. Explanatory copy, no dark patterns; denied permission leaves
+  the rest of the app untouched.
+- [ ] 37 Permission primer — a sheet shown after the first successful rental
+  request, explaining booking updates, reminders and messages, with "Not now"
+  and a settings route. Requesting the OS dialog never happens on cold start.
 
 ## Phase 3 — The listing flow
 

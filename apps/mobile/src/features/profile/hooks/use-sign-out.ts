@@ -1,10 +1,12 @@
 import { useSession } from "@core/providers/session-provider";
+import { clearFavourites } from "@features/favourites/lib/favourites-storage";
+import { notificationKeys } from "@features/notifications/lib/notification-keys";
+import { notificationApi } from "@features/notifications/services/notification-api";
 import { rentalKeys } from "@features/rental/hooks/use-rentals";
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@wearly/ui-native/toast";
 import { useCallback, useState } from "react";
 import { authClient } from "@/lib/auth-client";
-import { clearFavourites } from "@features/favourites/lib/favourites-storage";
 
 /**
  * Sign out.
@@ -26,6 +28,11 @@ export function useSignOut() {
   const signOut = useCallback(async (): Promise<boolean> => {
     setIsSigningOut(true);
     try {
+      // Revoke this install's push token while the session can still authorise
+      // it. Best effort: a failed revoke must never trap someone in the app.
+      // The next account on this phone re-registers its own token on sign-in.
+      await notificationApi.revokeDevice({}).catch(() => undefined);
+
       const { error } = await authClient.signOut();
       if (error) {
         toast.show(error.message ?? "Could not sign out", "error");
@@ -36,6 +43,7 @@ export function useSignOut() {
       // way out means the next account never sees a frame of the previous
       // account's Home card or list while the first fetch is in flight.
       queryClient.removeQueries({ queryKey: rentalKeys.all });
+      queryClient.removeQueries({ queryKey: notificationKeys.all });
       // Saved pieces on the account, then the device copy, so a shared phone
       // starts the next account from empty.
       queryClient.removeQueries({ queryKey: ["favourites"] });

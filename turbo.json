@@ -2,7 +2,15 @@
   "$schema": "https://turbo.build/schema.json",
   "ui": "tui",
   "globalDependencies": ["biome.jsonc", "tsconfig.json"],
-  "globalEnv": ["NODE_ENV", "CI", "VERCEL", "VERCEL_ENV", "VERCEL_URL"],
+  "globalEnv": [
+    "NODE_ENV",
+    "CI",
+    "VERCEL",
+    "VERCEL_ENV",
+    "VERCEL_URL",
+    "ANDROID_HOME",
+    "ANDROID_SDK_ROOT"
+  ],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],

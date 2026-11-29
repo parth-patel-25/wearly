@@ -34,6 +34,21 @@ export const API_ROUTES = {
     DISCOVER: "/api/listings/discover",
     PUBLIC: "/api/listings/public",
   },
+  NOTIFICATIONS: {
+    BASE: "/api/notifications",
+    BY_ID: (id: string) => `/api/notifications/${encodeURIComponent(id)}`,
+    DEVICES: "/api/notifications/devices",
+    DEVICES_REVOKE: "/api/notifications/devices/revoke",
+    INTERNAL: {
+      TEST: "/api/internal/notifications/test",
+      TICK: "/api/internal/notifications/tick",
+    },
+    OPENED: (id: string) =>
+      `/api/notifications/${encodeURIComponent(id)}/opened`,
+    PREFERENCES: "/api/notifications/preferences",
+    READ: (id: string) => `/api/notifications/${encodeURIComponent(id)}/read`,
+    READ_ALL: "/api/notifications/read-all",
+  },
   notes: {
     base: "/api/notes",
     byId: (id: string) => `/api/notes/${encodeURIComponent(id)}`,

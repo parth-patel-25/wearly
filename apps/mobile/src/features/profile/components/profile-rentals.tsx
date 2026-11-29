@@ -12,10 +12,14 @@ import { ProfileRow } from "./profile-row";
  */
 
 export interface ProfileRentalsProps {
+  onOpenActivity: () => void;
   onPress: () => void;
 }
 
-export function ProfileRentals({ onPress }: ProfileRentalsProps) {
+export function ProfileRentals({
+  onOpenActivity,
+  onPress,
+}: ProfileRentalsProps) {
   return (
     <Card className="overflow-hidden p-0">
       <ProfileRow
@@ -23,6 +27,12 @@ export function ProfileRentals({ onPress }: ProfileRentalsProps) {
         icon="bag"
         label="Your rentals"
         onPress={onPress}
+      />
+      <ProfileRow
+        detail="Rentals that ask something of you"
+        icon="clock"
+        label="Needs attention"
+        onPress={onOpenActivity}
       />
     </Card>
   );

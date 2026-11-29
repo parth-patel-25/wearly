@@ -1,0 +1,45 @@
+name: Notifications tick
+
+# Wearly has no long-running worker. This workflow drives the one endpoint that
+# claims due notification events, revalidates them, sends push and polls Expo
+# receipts. The endpoint is the stable boundary: a Vercel Pro cron or QStash can
+# replace this file without changing API code.
+#
+# Required repository secrets:
+#   NOTIFICATION_TICK_URL      https://<api>.vercel.app/api/internal/notifications/tick
+#   NOTIFICATION_CRON_SECRET   must equal the API's NOTIFICATION_CRON_SECRET
+#
+# GitHub does not guarantee exact timing; runs can be delayed under load. Every
+# reminder this drives is hour-granularity, so a few minutes of jitter is fine.
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: notifications-tick
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Call the notification scheduler
+        env:
+          TICK_URL: ${{ secrets.NOTIFICATION_TICK_URL }}
+          CRON_SECRET: ${{ secrets.NOTIFICATION_CRON_SECRET }}
+        run: |
+          if [ -z "$TICK_URL" ] || [ -z "$CRON_SECRET" ]; then
+            echo "NOTIFICATION_TICK_URL / NOTIFICATION_CRON_SECRET are unset; skipping."
+            exit 0
+          fi
+          curl --fail-with-body --silent --show-error --max-time 45 \
+            -X POST "$TICK_URL" \
+            -H "content-type: application/json" \
+            -H "x-wearly-cron: $CRON_SECRET" \
+            -d '{"source":"github-actions"}'

@@ -9,6 +9,7 @@ import { FavouritesModule } from "./modules/favourites/favourites.module.js";
 import { HealthModule } from "./modules/health/health.module.js";
 import { ListingsModule } from "./modules/listings/listings.module.js";
 import { NotesModule } from "./modules/notes/notes.module.js";
+import { NotificationsModule } from "./modules/notifications/notifications.module.js";
 import { RentalsModule } from "./modules/rentals/rentals.module.js";
 import { StorageModule } from "./modules/storage/storage.module.js";
 
@@ -24,6 +25,7 @@ import { StorageModule } from "./modules/storage/storage.module.js";
     HealthModule,
     ListingsModule,
     NotesModule,
+    NotificationsModule,
     RentalsModule,
     StorageModule,
   ],

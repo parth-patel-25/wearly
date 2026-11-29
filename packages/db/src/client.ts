@@ -14,6 +14,10 @@ import {
 import { disputes } from "./schema/disputes.js";
 import { listings } from "./schema/listings.js";
 import { meetupProposals } from "./schema/meetups.js";
+import { notificationDeliveries } from "./schema/notification-deliveries.js";
+import { notificationDevices } from "./schema/notification-devices.js";
+import { notificationEvents } from "./schema/notification-events.js";
+import { notificationPreferences } from "./schema/notification-preferences.js";
 import { rentalEvents, rentals } from "./schema/rentals.js";
 
 /**
@@ -45,6 +49,10 @@ const schema = {
   disputes,
   listings,
   meetupProposals,
+  notificationDeliveries,
+  notificationDevices,
+  notificationEvents,
+  notificationPreferences,
   rentalEvents,
   rentals,
   session,

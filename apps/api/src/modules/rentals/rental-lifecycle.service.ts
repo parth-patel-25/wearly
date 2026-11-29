@@ -8,6 +8,7 @@ import type {
 } from "@wearly/shared/api/types";
 import { RENTAL_ACTIONS } from "@wearly/shared/enums";
 import { eq } from "drizzle-orm";
+import { RentalNotificationEventsService } from "../notifications/rental-notification-events.service.js";
 import { loadRentalForParticipant } from "./rental-access.js";
 import { assertDatesAvailable } from "./rental-availability.js";
 import { RentalPaymentService } from "./rental-payments.service.js";
@@ -21,6 +22,7 @@ import { RentalReadService } from "./rental-read.service.js";
 @Injectable()
 export class RentalLifecycleService {
   constructor(
+    private readonly notifications: RentalNotificationEventsService,
     private readonly payments: RentalPaymentService,
     private readonly read: RentalReadService
   ) {}
@@ -54,12 +56,25 @@ export class RentalLifecycleService {
       startDate: loaded.rental.startDate,
     });
 
+    let notificationIds: string[] = [];
     await db.transaction(async (tx) => {
-      await applyRentalTransition(tx, loaded, transition, userId, {
-        acceptedAt: new Date(),
-      });
+      const updated = await applyRentalTransition(
+        tx,
+        loaded,
+        transition,
+        userId,
+        {
+          acceptedAt: new Date(),
+        }
+      );
+      notificationIds = await this.notifications.onRequestAccepted(
+        tx,
+        updated,
+        userId
+      );
     });
 
+    await this.notifications.dispatch(notificationIds);
     return this.read.detail(id, userId);
   }
 
@@ -72,8 +87,9 @@ export class RentalLifecycleService {
     const transition = requireTransition(loaded, RENTAL_ACTIONS.DECLINE);
     const paymentPatch = await this.payments.void(loaded.rental);
 
+    let notificationIds: string[] = [];
     await db.transaction(async (tx) => {
-      await applyRentalTransition(
+      const updated = await applyRentalTransition(
         tx,
         loaded,
         transition,
@@ -81,8 +97,14 @@ export class RentalLifecycleService {
         { declinedAt: new Date(), ...paymentPatch },
         input.reason ? { reason: input.reason } : undefined
       );
+      notificationIds = await this.notifications.onRequestDeclined(
+        tx,
+        updated,
+        userId
+      );
     });
 
+    await this.notifications.dispatch(notificationIds);
     return this.read.detail(id, userId);
   }
 
@@ -95,8 +117,9 @@ export class RentalLifecycleService {
     const transition = requireTransition(loaded, RENTAL_ACTIONS.CANCEL);
     const paymentPatch = await this.payments.void(loaded.rental);
 
+    let notificationIds: string[] = [];
     await db.transaction(async (tx) => {
-      await applyRentalTransition(
+      const updated = await applyRentalTransition(
         tx,
         loaded,
         transition,
@@ -109,8 +132,14 @@ export class RentalLifecycleService {
         },
         { reason: input.reason }
       );
+      notificationIds = await this.notifications.onRequestCancelled(
+        tx,
+        updated,
+        userId
+      );
     });
 
+    await this.notifications.dispatch(notificationIds);
     return this.read.detail(id, userId);
   }
 

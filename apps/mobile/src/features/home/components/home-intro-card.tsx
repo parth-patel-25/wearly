@@ -1,4 +1,5 @@
 import { useSession } from "@core/providers/session-provider";
+import { useUnreadCount } from "@features/notifications/hooks/use-notifications";
 import { View } from "react-native";
 import { HomeHeader } from "./home-header";
 
@@ -22,6 +23,7 @@ export function HomeIntroCard({
   onProfile,
 }: HomeIntroCardProps) {
   const { state } = useSession();
+  const unreadCount = useUnreadCount();
 
   return (
     <View className="bg-card px-gutter pt-3">
@@ -30,6 +32,7 @@ export function HomeIntroCard({
         name={state.name}
         onNotifications={onNotifications}
         onProfile={onProfile}
+        unreadCount={unreadCount}
       />
     </View>
   );

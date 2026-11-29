@@ -32,6 +32,22 @@
       "types": "./dist/schema/meetups.d.ts",
       "default": "./dist/schema/meetups.js"
     },
+    "./schema/notification-deliveries": {
+      "types": "./dist/schema/notification-deliveries.d.ts",
+      "default": "./dist/schema/notification-deliveries.js"
+    },
+    "./schema/notification-devices": {
+      "types": "./dist/schema/notification-devices.d.ts",
+      "default": "./dist/schema/notification-devices.js"
+    },
+    "./schema/notification-events": {
+      "types": "./dist/schema/notification-events.d.ts",
+      "default": "./dist/schema/notification-events.js"
+    },
+    "./schema/notification-preferences": {
+      "types": "./dist/schema/notification-preferences.d.ts",
+      "default": "./dist/schema/notification-preferences.js"
+    },
     "./schema/rentals": {
       "types": "./dist/schema/rentals.d.ts",
       "default": "./dist/schema/rentals.js"

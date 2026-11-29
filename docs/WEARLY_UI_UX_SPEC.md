@@ -561,9 +561,45 @@ keep it with you" as a guest — and a removal is the quieter information tone. 
 failed write reverts the optimistic heart and says so in the error tone. Privacy
 and terms rows appear only when `EXPO_PUBLIC_PRIVACY_URL` /
 `EXPO_PUBLIC_TERMS_URL` are configured — no placeholder is presented as an
-official policy. Phase 2/3 destinations (rentals, listings, addresses,
-notifications, payments) are not shown until their infrastructure exists; see
-`docs/PROFILE_PHASES.md`.
+official policy. Payments remain hidden until a provider exists; notification
+settings and rental activity are real, account-backed rows (see §7.12) — the
+bell no longer pretends the rental list is a notification inbox.
+
+### 7.12 Notifications
+
+Three surfaces, one rule: a notification always opens the thing it is about.
+
+**Inbox.** The Home bell opens `/notifications`, not Activity. The list is
+server-backed, newest first, and contains every notification the API actually
+delivered to the account; it never invents one. Each row is a card with the
+title, a single line of body, relative time, an unread dot, and a type glyph.
+Unread count rides the bell as a small badge; opening a row marks it read and
+navigates to its deep link. "Mark all read" is a quiet text action, not a
+primary button. Empty state: "Nothing yet — rental updates will land here."
+The list is virtualised once it can exceed a screen or two.
+
+**Settings.** `/settings/notifications`, reached from Profile. Two product
+switches — Booking updates (transactional) and Ideas & reminders (retention) —
+then quiet hours, then the OS permission state with an "Open system settings"
+link when it is denied. Copy explains what each switch suppresses; turning off
+transactional updates is allowed but the screen says plainly that booking
+updates will be missed. Changes save immediately, confirm with the
+information tone, and revert on failure. A denied OS permission is shown as a
+fact, never as an error, and the inbox still works.
+
+**Permission primer.** The OS dialog is never raised on cold start. After the
+first successful rental request, a sheet explains the value in one short list —
+booking accepted or declined, pickup and return reminders, messages — and
+offers "Turn on notifications" and "Not now". Choosing "Not now" is respected
+for the session and the sheet does not nag; the settings row stays available.
+If the app cannot register a device (no credentials, simulator, denied
+permission), nothing breaks: delivery continues to the inbox.
+
+**Copy and privacy.** Push copy states the change and the time, never the
+address, the price breakdown, or message content: "Your rental pickup is
+tomorrow at 5 PM", not a home address. Meetup text names the public place and
+area only. Payment notifications are not sent while payments are a placeholder.
+Chat notifications are out of scope until chat exists.
 
 ### 7.11 Empty states
 
@@ -678,6 +714,7 @@ Recorded so the next contributor can tell an intentional choice from a mistake.
 
 | Date | Change |
 | --- | --- |
+| 2026-11-26 | Notifications added as §7.12: server-backed inbox at `/notifications` (Home bell, unread badge), settings at `/settings/notifications`, and an explain-first permission primer after the first rental request. Deep links always open the referenced booking or item; copy never carries an address, payment detail, or message content. Chat and live payment notifications stay out of scope. |
 | 2026-11-24 | Favourites confirm every completed toggle (§7.10): saving shows the success tone ("Saved — it'll be waiting in your profile", or "Saved on this device — sign in to keep it with you" as a guest), removing shows the information tone, and a failed write reverts the optimistic heart with the error tone. Copy lives in `features/favourites/lib/favourites-copy.ts`. |
 | 2026-11-23 | Filter behaviour fixed (§7.2): `use-discover-listings` keeps the previous result (`placeholderData: keepPreviousData`) while re-querying — the footer button shows a small spinner and reads "Updating…" instead of "Show 0 pieces", and the grid keeps previous results rather than flashing a full-screen spinner. §7.2. |
 | 2026-11-23 | Condition vocabulary lands as one enum (`packages/shared/enums/condition.ts`): canonical five values, legacy values translated on read (`normaliseCondition`), filter values match stored data, unknown strings read as "Not stated"; unstated badges are hidden rather than empty; the hardcoded `Care: Dry clean only` row is removed from the product page. §7.2–7.3. Rental and rentals cards (§7.3, §7.9): renter avatars replace the missing counterparty photos, so Activity and Rentals list is no longer missing renderer for the counterparty. Button width contract: see `DESIGN_SYSTEM.md` §9.4 — row buttons size to their labels, fixing the tall Activity/Rentals cards. Product page lender card shows the lender photo when the API provides one (`piece.lender.image`), with the Avatar initials fallback otherwise. Saved-pieces architecture: local storage while a guest; account via `GET /api/favourites` + `POST /api/favourites/merge` on sign-in; sign-out empties the device; the "No longer available" notice on the product grid comes from unpublished saved listings. |

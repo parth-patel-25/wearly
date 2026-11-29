@@ -25,6 +25,12 @@ coverage/
 .env*.local
 !.env.example
 
+# push credentials — never commit the private service-account key
+# (google-services.json is public client config and is safe to commit)
+*-firebase-adminsdk-*.json
+GoogleService-Info.plist
+**/GoogleService-Info.plist
+
 # turbo
 .turbo/
 
