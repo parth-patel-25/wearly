@@ -1,17 +1,17 @@
 # Deployment — Wearly
 
-Production stack: Vercel (web) + Railway (API) + Supabase (Postgres) + EAS (Android preview). No Docker. Mobile talks directly to Railway; web proxies `/api/*` to Railway so the Better Auth session cookie stays on the web origin (no custom domain required).
+Production stack: Vercel (web + API) + Supabase (Postgres) + EAS (Android preview). No Docker. Mobile talks directly to the API host; web proxies `/api/*` to it so the Better Auth session cookie stays on the web origin (no custom domain required).
 
 ## 0. Prerequisites
 
-Accounts: GitHub, Vercel, Railway, Supabase, Expo, Resend. Local: Bun 1.3.14, Node >=22, `bunx eas-cli`, `railway`, `vercel`. Branch: latest work is on `dev`; `origin/main` is older — merge `dev` → `main` first or explicitly deploy `dev`.
+Accounts: GitHub, Vercel, Supabase, Expo, Resend. Local: Bun 1.3.14, Node >=22, `bunx eas-cli`, `bunx vercel`. Branch: latest work is on `dev`; merge `dev` → `main` first or explicitly deploy `dev`.
 
 Secrets to prepare: Supabase session pooler URI (port 5432), fresh `BETTER_AUTH_SECRET` (`openssl rand -base64 32`), `RESEND_API_KEY`, `EMAIL_FROM`, optional Google/Facebook OAuth IDs, `ADMIN_EMAIL`/`ADMIN_PASSWORD` (seed only).
 
 ## 1. Supabase
 
 1. Create the project (or reuse). Copy the **Session pooler** URI, port `5432`, append `?sslmode=require`.
-   - Use the **pooler** host (`*.pooler.supabase.com`), not the direct `db.<ref>.supabase.co` host. Render's outbound network is IPv4-only; the direct host resolves to IPv6 and fails with `ENETUNREACH ... :5432` (`cause: connect ENETUNREACH 2406:...`). The pooler is IPv4-capable.
+   - Use the **pooler** host (`*.pooler.supabase.com`), not the direct `db.<ref>.supabase.co` host. Serverless outbound networks are often IPv4-only; the direct host resolves to IPv6 and fails with `ENETUNREACH ... :5432` (`cause: connect ENETUNREACH 2406:...`). The pooler is IPv4-capable.
    - `packages/db/src/client.ts` also sets `dns.setDefaultResultOrder("ipv4first")` so hosts publishing both A and AAAA records are dialled over IPv4.
 2. Apply migrations before the first API deploy:
    ```bash
@@ -67,17 +67,17 @@ DATABASE_URL='postgresql://...:5432/postgres?sslmode=require' \
   bun run --cwd apps/api db:seed:super-admin
 ```
 
-Log in once, rotate `ADMIN_PASSWORD`, then remove it from Railway.
+Log in once, rotate `ADMIN_PASSWORD`, then remove it from the Vercel API project.
 
 ## 5. Android preview (EAS)
 
 1. `cd apps/mobile && bunx eas-cli login`
-2. `.easignore` excludes `.env`, so set EAS env vars directly:
+2. `.easignore`/`.gitignore` exclude `.env`, so set EAS env vars directly:
    ```bash
-   bunx eas-cli env:create --environment preview \
+   bunx eas-cli env:set --environment preview \
      --name EXPO_PUBLIC_API_URL \
-     --value https://<api>.up.railway.app --visibility plaintext
-   bunx eas-cli env:create --environment preview \
+     --value https://<api>.vercel.app --visibility plaintext
+   bunx eas-cli env:set --environment preview \
      --name EXPO_PUBLIC_GOOGLE_CLIENT_ID \
      --value <google web client id> --visibility plaintext
    ```
@@ -85,7 +85,7 @@ Log in once, rotate `ADMIN_PASSWORD`, then remove it from Railway.
 4. For Google sign-in to work in the preview: register the EAS-managed keystore SHA-1 (from `bunx eas-cli credentials`) on the Google Cloud Android OAuth client for `com.parthpatel25.wearly`. The debug SHA-1 in the docs does not cover EAS builds.
 5. `EXPO_PUBLIC_*` is baked at build time; changing the API URL requires a rebuild. No `expo-updates` config exists, so no OTA updates. Uninstall the old app before installing the preview APK (different signing key).
 
-Mobile talks directly to Railway (not through Vercel); native has no same-origin requirement and stores the session in SecureStore.
+Mobile talks directly to the API host (not through the web proxy); native has no same-origin requirement and stores the session in SecureStore. Redeploy the API before building a preview: `EXPO_PUBLIC_*` is baked into the APK, and a stale API deployment surfaces as 404s on newer routes.
 
 ## 6. Verification
 
@@ -96,7 +96,7 @@ Mobile talks directly to Railway (not through Vercel); native has no same-origin
 - [ ] `/admin` loads after sign-in, redirects to `/sign-in` when signed out
 - [ ] Admin invite create/accept works; invite links use the web origin
 - [ ] Android preview: sign-up/sign-in, session survives app restart
-- [ ] No CORS/cookie/DB errors in Vercel/Railway logs
+- [ ] No CORS/cookie/DB errors in Vercel logs
 - [ ] Supabase tables populated
 
 ### `/api/*` returns 404 on the web origin
@@ -117,9 +117,7 @@ If the proxied `Set-Cookie` misbehaves, the fallback is a custom domain later (`
 ## 7. Operations
 
 - Apply DB migrations before each API deploy; never `db:push` in production.
-- Keep Railway and Vercel env in sync with the deployed web URL.
+- Keep the API and web Vercel projects' env in sync with the deployed web URL.
 - Rotating `BETTER_AUTH_SECRET` invalidates all sessions; use `BETTER_AUTH_SECRETS` for rollover.
-- Rollback: Vercel instant rollback, Railway previous deployment. DB migrations are forward-only — back up first.
+- Rollback: Vercel instant rollback. DB migrations are forward-only — back up first.
 - Monitor `/api/health` externally.
-EOF
-echo "written"

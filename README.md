@@ -54,7 +54,7 @@ The build order and current status are in
 
 ## Deployment
 
-See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for the Vercel + Railway + Supabase + EAS runbook.
+See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for the Vercel + Supabase + EAS runbook.
 
 ## Getting started
 
