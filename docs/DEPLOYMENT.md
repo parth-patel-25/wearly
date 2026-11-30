@@ -23,7 +23,11 @@ Secrets to prepare: Supabase session pooler URI (port 5432), fresh `BETTER_AUTH_
 
 ## 2. Vercel — API
 
-Project: root directory = `apps/api`, enable "include files outside root". Install: `cd ../.. && bun install --frozen-lockfile`. Build: `cd ../.. && bun run build --filter=@wearly/api...`. Node 26.x (pinned via `engines.node` in the repo-root `package.json`; in a monorepo Vercel resolves `engines` from the **root** `package.json`, not `apps/api`'s). The `api/index.ts` serverless function wraps the NestJS app; `vercel.json` rewrites `/(.*)` → `/api`.
+Project: root directory = `apps/api`, enable "include files outside root", **Framework Preset = NestJS** (also pinned as `"framework": "nestjs"` in `apps/api/vercel.json`). Install: `cd ../.. && bun install --frozen-lockfile`. Build: `cd ../.. && bun run build --filter=@wearly/api...` (builds `@wearly/db` and `@wearly/shared` first, which the API imports from their `dist`). Node 26.x (pinned via `engines.node` in the repo-root `package.json`; in a monorepo Vercel resolves `engines` from the **root** `package.json`, not `apps/api`'s).
+
+Vercel's NestJS preset compiles `apps/api/src/main.ts` into a **single Function** and routes every request to it; NestJS's own router (global prefix `api`) matches the path. That is why `src/main.ts` must import and call `NestFactory` from `@nestjs/core` itself — the preset detects the entrypoint by that import. Do not add a catch-all rewrite (`/(.*)` → `/api`): it rewrites the path the Function receives, so every route 404s. No Output Directory is involved.
+
+Do not select the **Other** preset here: it expects a static output (`public` or `.`) and fails with `Error: [STATIC_BUILD_NO_OUT_DIR] No Output Directory named "public" found after the Build completed`, while the NestJS preset failed with `[BUILD_FAILED] No entrypoint found which imports nestjs` only because `main.ts` did not import `@nestjs/core` directly.
 
 Env vars (Production):
 - `NODE_ENV=production`
@@ -42,7 +46,7 @@ Notes: `BETTER_AUTH_URL` points at the web origin because browser auth traffic i
 
 **Region and runtime:** `apps/api/vercel.json` pins `"regions": ["bom1"]` (Mumbai) so the function runs in the same city as the Supabase session pooler (`aws-0-ap-south-1`). Without it Vercel defaults to `iad1` (Washington DC), which adds two transatlantic hops per request (~500–700 ms on `/api/listings/public`). Hobby allows a single region; Pro can add more.
 
-Do **not** set `functions.<path>.runtime` for Node functions — `.ts` files under `api/` already use the officially supported Node.js runtime, and the Vercel project setting decides the version. If a runtime is ever required (a community runtime, not Node), the value must be a package plus a **full** semver version, e.g. `"@vercel/node@31.0.2"`. A range such as `"@vercel/node@5"` fails the build with `invalid_function_runtime: Function Runtimes must have a valid version, for example now-php@1.0.0`, because Vercel validates the part after the last `@` with strict semver.
+Do **not** set a `functions.<path>.runtime` — the NestJS preset builds `src/main.ts` on the officially supported Node.js runtime, and the Vercel project setting decides the version. If a runtime is ever required (a community runtime, not Node), the value must be a package plus a **full** semver version, e.g. `"@vercel/node@31.0.2"`. A range such as `"@vercel/node@5"` fails the build with `invalid_function_runtime: Function Runtimes must have a valid version, for example now-php@1.0.0`, because Vercel validates the part after the last `@` with strict semver.
 
 **Node.js version:** pinned with `"engines": { "node": "26.x" }` in the **repo-root** `package.json`. In a monorepo Vercel reads `engines` from the root `package.json` even when the project's Root Directory is `apps/api`, and only major versions exist on Vercel (`22.x`/`24.x`/`26.x`, 26.x is the default). A floor like `">=22"` is **not** a pin — Vercel resolves it to the latest matching major, so the app silently moves to each new Node LTS.
 
