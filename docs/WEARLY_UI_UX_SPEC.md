@@ -484,6 +484,11 @@ Wearly is two-sided. A simple guided flow — photos, name/category, size,
 condition, description, rental price, availability, location, preview, publish.
 Friendly and guided, never a seller dashboard.
 
+**Listing photos are camera-only.** The upload step offers one action — take a
+photo — because a wardrobe shot taken on the spot is the honest one: the same
+light, the same piece, the same day it is listed. Up to eight shots go through
+the signed-URL pipeline, and the first shot is the cover.
+
 **Location is two fields, and they mean different things.** The public
 `areaLabel` ("Bandra West") is what renters see, and the details step requires
 it. The private coordinates are optional, never displayed, and used only to

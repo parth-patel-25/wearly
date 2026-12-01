@@ -1,3 +1,4 @@
+import { ROUTES } from "@core/routing/routes";
 import { useListingDraft } from "@features/listing/providers/listing-draft-provider";
 import { uploadImage } from "@shared/lib/upload-image";
 import { STORAGE_FOLDERS } from "@wearly/shared/enums";
@@ -5,7 +6,7 @@ import { Button } from "@wearly/ui-native/button";
 import { Skeleton } from "@wearly/ui-native/skeleton";
 import { Text } from "@wearly/ui-native/text";
 import { useToast } from "@wearly/ui-native/toast";
-import { launchCameraAsync, launchImageLibraryAsync } from "expo-image-picker";
+import { launchCameraAsync } from "expo-image-picker";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Image, ScrollView, View } from "react-native";
@@ -19,20 +20,13 @@ export default function PhotosScreen() {
   const [loading, setLoading] = useState(false);
   const [pending, setPending] = useState<string[]>([]);
 
-  const pick = async (camera: boolean) => {
+  const pick = async () => {
     setLoading(true);
     try {
-      const res = camera
-        ? await launchCameraAsync({
-            mediaTypes: "images",
-            quality: 0.9,
-          })
-        : await launchImageLibraryAsync({
-            allowsMultipleSelection: true,
-            mediaTypes: "images",
-            quality: 0.9,
-            selectionLimit: MAX - draft.photos.length,
-          });
+      const res = await launchCameraAsync({
+        mediaTypes: "images",
+        quality: 0.9,
+      });
       if (res.canceled || !res.assets?.length) {
         return;
       }
@@ -43,6 +37,9 @@ export default function PhotosScreen() {
       try {
         let currentPhotos = draft.photos;
         for (const a of assets) {
+          // One at a time on purpose: each finished upload updates the draft
+          // that the grid and its progress skeleton read from.
+          // biome-ignore lint/performance/noAwaitInLoops: sequential uploads keep the draft in step with the visible list
           const uploaded = await uploadImage(a, STORAGE_FOLDERS.LISTINGS);
           setPending((p) => p.filter((u) => u !== a.uri));
           currentPhotos = [
@@ -132,23 +129,24 @@ export default function PhotosScreen() {
         <View className="mt-6 gap-3">
           <Button
             disabled={loading || draft.photos.length >= MAX}
-            onPress={() => pick(true)}
+            onPress={pick}
           >
             Take photo
           </Button>
-          <Button
-            disabled={loading || draft.photos.length >= MAX}
-            onPress={() => pick(false)}
-            variant="soft"
+          <Text
+            className="text-center"
+            tone="muted-foreground"
+            variant="caption"
           >
-            Choose from gallery
-          </Button>
+            Photos are taken in the app, so every listing shows the real piece
+            in the same light.
+          </Text>
         </View>
       </ScrollView>
       <View className="px-gutter pb-6">
         <Button
           disabled={draft.photos.length < 1}
-          onPress={() => router.push("/list/details" as any)}
+          onPress={() => router.push(ROUTES.listDetails)}
         >
           Continue
         </Button>

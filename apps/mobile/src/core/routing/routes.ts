@@ -26,6 +26,8 @@ export const ROUTES = {
    */
   home: "/(tabs)",
   list: "/(tabs)/list",
+  /** Listing step 2: name, category, size, condition, description, price. */
+  listDetails: "/list/details",
   /** Booking/retention switches, quiet hours and the OS permission state. */
   notificationSettings: "/settings/notifications",
   /** Server-backed notification inbox. The Home bell opens this, not Activity. */

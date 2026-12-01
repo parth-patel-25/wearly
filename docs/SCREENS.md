@@ -197,7 +197,8 @@ never a local mock of a notification the API did not send.
 Two-sided marketplace. Friendly and guided, never a seller dashboard.
 
 - [ ] 21 Add/list clothing
-- [ ] 22 Upload photos
+- [ ] 22 Upload photos — `/list/photos`: camera-only capture, one "Take photo"
+  action (no gallery), up to eight shots, cover + set cover + remove per shot
 - [ ] 23 Set price
 - [ ] 24 Set availability
 - [ ] 25 Listing published
