@@ -29,6 +29,7 @@ export function HomeIntroCard({
     <View className="bg-card px-gutter pt-3">
       <HomeHeader
         image={state.image}
+        loading={state.sessionStatus === "pending"}
         name={state.name}
         onNotifications={onNotifications}
         onProfile={onProfile}

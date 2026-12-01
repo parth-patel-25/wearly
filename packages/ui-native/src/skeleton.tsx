@@ -20,43 +20,51 @@ import Animated, {
  * restart the animation mid-pulse).
  */
 export interface SkeletonProps {
-  className?: string;
   children?: ReactNode;
+  className?: string;
+  /**
+   * Set false to hold the block at full opacity without the pulse. Used when
+   * the skeleton wraps real content that has arrived (an avatar photo inside
+   * its loading block) — the placeholder stays behind the content, but it must
+   * not breathe through it.
+   */
+  pulse?: boolean;
 }
 
-export function Skeleton({ className, children }: SkeletonProps) {
+export function Skeleton({ className, children, pulse = true }: SkeletonProps) {
   const reduceMotion = useReducedMotion();
   const opacity = useSharedValue(1);
 
   useEffect(() => {
-    if (reduceMotion === true) {
+    if (reduceMotion === true || !pulse) {
+      cancelAnimation(opacity);
       opacity.value = 1;
       return;
     }
     opacity.value = withRepeat(
       withSequence(
         withTiming(0.45, { duration: 900, easing: Easing.inOut(Easing.ease) }),
-        withTiming(1, { duration: 900, easing: Easing.inOut(Easing.ease) }),
+        withTiming(1, { duration: 900, easing: Easing.inOut(Easing.ease) })
       ),
       -1,
-      false,
+      false
     );
     return () => {
       cancelAnimation(opacity);
       opacity.value = 1;
     };
-  }, [opacity, reduceMotion]);
+  }, [opacity, pulse, reduceMotion]);
 
   const animatedStyle = useAnimatedStyle(() => ({ opacity: opacity.value }));
 
   return (
     <Animated.View
-      className={className ? `rounded-md bg-muted ${className}` : "rounded-md bg-muted"}
+      className={
+        className ? `rounded-md bg-muted ${className}` : "rounded-md bg-muted"
+      }
       style={animatedStyle}
     >
       {children}
     </Animated.View>
   );
 }
-
-export { Skeleton as default };

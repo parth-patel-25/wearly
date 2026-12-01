@@ -4,6 +4,7 @@ import { View } from "react-native";
 import { withUniwind } from "uniwind";
 
 import { Icon } from "./icon";
+import { Skeleton } from "./skeleton";
 import type { TextVariant } from "./text";
 import { Text } from "./text";
 
@@ -49,21 +50,35 @@ function initialsOf(name: string): string {
 }
 
 export function Avatar({ name, size = "md", src }: AvatarProps) {
-  const [failed, setFailed] = useState(false);
+  // Tracked by source rather than a boolean: a new photo (the account changing
+  // its picture) is a new load, so neither "loaded" nor "failed" may carry over
+  // from the previous one.
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
   const initials = name === undefined ? "" : initialsOf(name);
   const hasInitials = initials.length > 0;
+  const failed = src !== undefined && failedSrc === src;
+  const loaded = src !== undefined && loadedSrc === src;
   const showPhoto = src !== undefined && src.length > 0 && !failed;
 
   let content: ReactNode;
   if (showPhoto) {
+    // The photo lives inside its own placeholder block: while the bytes are
+    // in flight the block pulses, and `pulse={false}` stops the breathing the
+    // moment the image is on screen. Without this, a slow connection showed a
+    // flat accent circle that read as an empty avatar rather than a loading
+    // one.
     content = (
-      <StyledImage
-        className="h-full w-full"
-        contentFit="cover"
-        onError={() => setFailed(true)}
-        source={{ uri: src }}
-        transition={200}
-      />
+      <Skeleton className="h-full w-full" pulse={!loaded}>
+        <StyledImage
+          className="h-full w-full"
+          contentFit="cover"
+          onError={() => setFailedSrc(src ?? null)}
+          onLoad={() => setLoadedSrc(src ?? null)}
+          source={{ uri: src }}
+          transition={200}
+        />
+      </Skeleton>
     );
   } else if (hasInitials) {
     content = (

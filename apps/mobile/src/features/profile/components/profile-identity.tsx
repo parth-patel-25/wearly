@@ -43,7 +43,7 @@ export function ProfileIdentity({
   if (sessionStatus === "pending") {
     return (
       <View className="flex-row items-center gap-4">
-        <Avatar size="xl" />
+        <Skeleton className="size-24 rounded-avatar" />
         <View className="flex-1 gap-2">
           <Skeleton className="h-6 w-32" />
           <Skeleton className="h-4 w-44" />
