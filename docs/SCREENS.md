@@ -74,7 +74,9 @@ answers is hostile. The three-dot pager marks the position; the hero photography
 is a remote placeholder pending final assets. The swipe is a custom `PanResponder`
 control with explicit geometry (no runtime measurement — see `DESIGN_SYSTEM.md`
 §10 for why) and swipe-only costs a screen-reader user a tap path, which is
-accepted on this step alone.
+accepted on this step alone. The honest footer caption owns a fixed two-line
+slot, so choosing Women / Men / Kids lengthens the caption without moving Skip
+or Next.
 
 **One Home.** The v1 (product-first) and v2 (story-first) variants were removed
 once v3 won: v3 is the magazine marketplace at the tab root `/(tabs)` —

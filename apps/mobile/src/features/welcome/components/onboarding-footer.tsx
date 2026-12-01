@@ -31,9 +31,21 @@ export function OnboardingFooter({
         {primaryLabel}
       </Button>
       {caption ? (
-        <Text className="text-center" tone="muted-foreground" variant="caption">
-          {caption}
-        </Text>
+        // Reserved two-line slot: the styling question swaps the caption from
+        // "You can browse without an account." to "Styling for Women. …", which
+        // wraps on narrow screens. Without a fixed slot that extra line pushed
+        // Skip and the primary button upward on every selection. The slot is
+        // sized for the longest honest caption, so the buttons never move.
+        <View className="min-h-10 justify-center">
+          <Text
+            className="text-center"
+            numberOfLines={2}
+            tone="muted-foreground"
+            variant="caption"
+          >
+            {caption}
+          </Text>
+        </View>
       ) : null}
     </View>
   );
