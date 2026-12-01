@@ -16,7 +16,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Pressable } from "react-native";
 
 import { WearlyLogoAnimation } from "./components/wearly-logo-animation";
-import { SPLASH_REDUCED_MS, SPLASH_TOTAL_MS } from "./splash-timing";
+import {
+  SPLASH_REDUCED_MS,
+  SPLASH_RETURNING_MS,
+  SPLASH_TOTAL_MS,
+} from "./splash-timing";
 
 export interface WearlySplashProps {
   /**
@@ -27,9 +31,26 @@ export interface WearlySplashProps {
   loop?: boolean;
   /** Fired exactly once when the splash hands over. */
   onComplete: () => void;
+  /**
+   * Returning launch: cut the hold short. The brand mark still reveals; the
+   * full ~3.25s performance stays reserved for the first launch.
+   */
+  short?: boolean;
 }
 
-export function WearlySplash({ loop = false, onComplete }: WearlySplashProps) {
+/** Pick the shortest honest handover for this launch. */
+function splashDuration(short: boolean, animate: boolean): number {
+  if (short) {
+    return SPLASH_RETURNING_MS;
+  }
+  return animate ? SPLASH_TOTAL_MS : SPLASH_REDUCED_MS;
+}
+
+export function WearlySplash({
+  loop = false,
+  onComplete,
+  short = false,
+}: WearlySplashProps) {
   const animate = useEnterAnimation();
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [cycle, setCycle] = useState(0);
@@ -51,16 +72,13 @@ export function WearlySplash({ loop = false, onComplete }: WearlySplashProps) {
     if (loop) {
       return;
     }
-    timer.current = setTimeout(
-      finish,
-      animate ? SPLASH_TOTAL_MS : SPLASH_REDUCED_MS
-    );
+    timer.current = setTimeout(finish, splashDuration(short, Boolean(animate)));
     return () => {
       if (timer.current !== null) {
         clearTimeout(timer.current);
       }
     };
-  }, [animate, finish, loop]);
+  }, [animate, finish, loop, short]);
 
   // Preview loop: remount the animation every performance so it replays from
   // a clean state. Remounting (not resetting shared values) is what keeps the

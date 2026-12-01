@@ -36,6 +36,12 @@ export const SPLASH_TIMING = {
 /** Full performance length, including the exit fade. */
 export const SPLASH_TOTAL_MS = 3250;
 
+/**
+ * Returning launch: the mark reveal and wordmark still register, but the
+ * handover does not hold anyone who has already seen the full performance.
+ */
+export const SPLASH_RETURNING_MS = 900;
+
 /** Reduced-motion path: background, composed mark fade, wordmark, home. */
 export const SPLASH_REDUCED_MS = 500;
 export const SPLASH_REDUCED_FADE_MS = 400;

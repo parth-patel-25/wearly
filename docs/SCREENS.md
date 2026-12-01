@@ -17,6 +17,11 @@ Proves the design language and the hero-expansion interaction end to end.
   `WEAR / RENT / REPEAT` tagline (Satoshi — the SVG carries the mark only)
   fade/rise in. ~3.3s total, UI-thread only, reduced-motion collapses to a
   short fade, dark variant re-tones the gradients without touching geometry.
+  Boot routing is authoritative: a live session or a device that finished
+  Welcome lands on Home; only a first-run guest sees Welcome. The full
+  performance plays once per install — later launches get a short handover.
+  The splash waits for the session cookie, with a 5s timeout that falls back
+  to Home rather than stranding anyone.
 - [x] 02 Home — magazine marketplace at `/(tabs)` (single Home; v1/v2 variants removed 2026-10-05)
 - [x] 03 Search — in Discover
 - [x] 04 Categories — in Discover (chip rail)

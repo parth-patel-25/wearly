@@ -3,6 +3,7 @@ import { ROUTES } from "@core/routing/routes";
 import { OnboardingHero } from "@features/welcome/components/onboarding-hero";
 import { OnboardingQuestion } from "@features/welcome/components/onboarding-question";
 import type { OptionIconName } from "@features/welcome/components/option-card";
+import { markOnboardingComplete } from "@features/welcome/lib/onboarding-storage";
 import { Screen } from "@wearly/ui-native/screen";
 import { useRouter } from "expo-router";
 import { useCallback, useState } from "react";
@@ -83,6 +84,7 @@ export default function WelcomeScreen() {
   const router = useRouter();
   const { dispatch, state } = useSession();
   const [step, setStep] = useState<Step>("intro");
+  const [finishing, setFinishing] = useState(false);
 
   const isIntro = step === "intro";
   const isWears = step === "wears";
@@ -99,9 +101,19 @@ export default function WelcomeScreen() {
     dispatch({ field, style, type: "personalise" });
   };
 
-  const finish = () => {
+  /**
+   * Persist the completed flag before leaving. It is what stops the welcome
+   * flow from replaying on the next cold start, and it is written even when the
+   * user skipped — skipping is a decision, not an unfinished boot state.
+   */
+  const finish = useCallback(async () => {
+    if (finishing) {
+      return;
+    }
+    setFinishing(true);
+    await markOnboardingComplete().catch(() => undefined);
     router.replace(ROUTES.home);
-  };
+  }, [finishing, router]);
 
   const advance = () => {
     if (isWears) {

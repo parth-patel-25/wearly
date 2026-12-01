@@ -1,23 +1,133 @@
+import { useSession } from "@core/providers/session-provider";
 import { ROUTES } from "@core/routing/routes";
 import { WearlySplash } from "@features/splash/wearly-splash";
+import {
+  markOnboardingComplete,
+  type OnboardingRecord,
+  registerLaunch,
+} from "@features/welcome/lib/onboarding-storage";
+import type { Href } from "expo-router";
 import { useRouter } from "expo-router";
-import { useCallback } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 /**
  * Boot brand moment.
  *
- * Plays once, then routes onwards — first run continues to the welcome
- * personalisation, never to a login wall. The handover fires exactly once;
- * returning from the background never replays it, because this route is
- * replaced rather than stacked. (Dev preview: pass `loop` to hold the splash
- * and replay the performance instead of navigating away.)
+ * Plays the full performance on a brand-new install, then routes onwards. For
+ * a returning install it is a short handover. The destination is decided from
+ * two facts, never guessed:
+ *
+ * - a live Better Auth session → Home (an account never needs onboarding)
+ * - a device that finished (or deliberately skipped) Welcome → Home
+ * - anything else → Welcome
+ *
+ * The handover waits for the splash's own timer, the local onboarding read and
+ * the session cookie. Waiting for the session is what stops a signed-in user
+ * from flashing Welcome on a cold start; the timeout is what stops a slow
+ * session read from stranding anyone on the splash forever. If the session has
+ * not answered by then, Home is the safe destination — browsing is allowed
+ * without an account, and Welcome is never shown to someone who may already
+ * have one.
  */
+
+/** Never hold the boot gate longer than this waiting for `/get-session`. */
+const SESSION_WAIT_MS = 5000;
+
+type BootState =
+  | { status: "reading" }
+  | { onboarded: boolean; returning: boolean; status: "ready" };
+
 export default function SplashScreen() {
   const router = useRouter();
+  const { state } = useSession();
+  const [animationDone, setAnimationDone] = useState(false);
+  const [boot, setBoot] = useState<BootState>({ status: "reading" });
+  const [sessionWaitOver, setSessionWaitOver] = useState(false);
+  const [target, setTarget] = useState<Href | null>(null);
 
-  const go = useCallback(() => {
-    router.replace(ROUTES.welcome);
-  }, [router]);
+  // Read the device record once. A storage failure is not a reason to trap the
+  // user: assume a returning, onboarded device and let them browse.
+  useEffect(() => {
+    let active = true;
 
-  return <WearlySplash onComplete={go} />;
+    registerLaunch()
+      .then((record: OnboardingRecord) => {
+        if (!active) {
+          return;
+        }
+        setBoot({
+          onboarded: record.completed,
+          returning: record.launches > 0,
+          status: "ready",
+        });
+      })
+      .catch(() => {
+        if (active) {
+          setBoot({
+            onboarded: true,
+            returning: true,
+            status: "ready",
+          });
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setSessionWaitOver(true), SESSION_WAIT_MS);
+    return () => clearTimeout(timer);
+  }, []);
+
+  const handOver = useCallback(() => setAnimationDone(true), []);
+
+  useEffect(() => {
+    if (target !== null || !animationDone || boot.status !== "ready") {
+      return;
+    }
+
+    const sessionStillReading =
+      state.sessionStatus === "pending" && !sessionWaitOver;
+    if (sessionStillReading) {
+      return;
+    }
+
+    if (state.isAuthenticated) {
+      // An account holder has implicitly finished onboarding. Marking it keeps
+      // a later sign-out from resurrecting Welcome for them.
+      markOnboardingComplete().catch(() => undefined);
+      setTarget(ROUTES.home);
+      return;
+    }
+
+    // Pending after the timeout counts as "unknown", which Home can serve
+    // safely; Welcome is only for a device with no account and no onboarding.
+    const skipWelcome =
+      boot.onboarded || sessionWaitOver || state.sessionStatus === "pending";
+    setTarget(skipWelcome ? ROUTES.home : ROUTES.welcome);
+  }, [
+    animationDone,
+    boot,
+    sessionWaitOver,
+    state.isAuthenticated,
+    state.sessionStatus,
+    target,
+  ]);
+
+  // One navigation per resolved destination, even if the session store updates
+  // again while the replace is in flight.
+  useEffect(() => {
+    if (target !== null) {
+      router.replace(target);
+    }
+  }, [router, target]);
+
+  return (
+    <WearlySplash
+      onComplete={handOver}
+      short={boot.status === "ready" && boot.returning}
+    />
+  );
 }
