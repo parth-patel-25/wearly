@@ -102,7 +102,7 @@ export default function NotificationsScreen() {
 
   return (
     <View className="flex-1 bg-background pt-safe">
-      <View className="flex-row items-center px-gutter pt-4 pb-2">
+      <View className="flex-row items-center px-3 pt-4 pb-2">
         <IconButton
           accessibilityLabel="Go back"
           icon="arrow-left"
@@ -152,7 +152,10 @@ export default function NotificationsScreen() {
 
       {state.isAuthenticated ? (
         <AppList
-          className="flex-1 px-gutter pt-4"
+          // `px-3` keeps the cards close to the screen edge while still
+          // reading as cards; `pb-safe-offset-4` clears the gesture bar so the
+          // last row is never half-hidden behind the home indicator.
+          className="flex-1 px-3 pt-4 pb-safe-offset-4"
           data={items}
           emptyState={emptyStateFor(isPending, error, refetch)}
           keyExtractor={(item) => item.id}
