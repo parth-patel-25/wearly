@@ -12,7 +12,11 @@ import { useNearbyLocation } from "@features/discover/hooks/use-nearby-location"
 import { useFavourites } from "@features/favourites/hooks/use-favourites";
 import { CATEGORIES } from "@shared/data/catalogue";
 import type { Filters } from "@shared/data/filters";
-import { activeFilterCount, NO_FILTERS } from "@shared/data/filters";
+import {
+  activeFilterCount,
+  decodeFilters,
+  NO_FILTERS,
+} from "@shared/data/filters";
 import { listingToPiece } from "@shared/data/listing-to-piece";
 import { useCatalogueGrid } from "@shared/hooks/use-catalogue-grid";
 import { Chip } from "@wearly/ui-native/badge";
@@ -35,7 +39,15 @@ import { Pressable, View } from "react-native";
 export default function DiscoverScreen() {
   const router = useRouter();
   const { state } = useSession();
-  const { q } = useLocalSearchParams<{ q?: string }>();
+  const {
+    filters: encodedFilters,
+    filtersAt,
+    q,
+  } = useLocalSearchParams<{
+    filters?: string;
+    filtersAt?: string;
+    q?: string;
+  }>();
   const [query, setQuery] = useState("");
   const [filters, setFilters] = useState<Filters>(NO_FILTERS);
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -48,6 +60,19 @@ export default function DiscoverScreen() {
       setQuery(q);
     }
   }, [q]);
+
+  // Home's filter sheet hands the whole filter set over as one param. The
+  // `filtersAt` stamp makes the same filter set apply again after the user
+  // changed something here in between, without a second local store.
+  useEffect(() => {
+    if (typeof encodedFilters !== "string" || typeof filtersAt !== "string") {
+      return;
+    }
+    const next = decodeFilters(encodedFilters);
+    if (next) {
+      setFilters(next);
+    }
+  }, [encodedFilters, filtersAt]);
 
   const { data, error, isFetching, isPending, refetch } = useDiscoverListings(
     query,

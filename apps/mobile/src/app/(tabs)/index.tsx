@@ -1,5 +1,7 @@
 import { useSession } from "@core/providers/session-provider";
 import { ROUTES, rentalFor } from "@core/routing/routes";
+import { FilterSheet } from "@features/discover/components/filter-sheet";
+import { useDiscoverListings } from "@features/discover/hooks/use-discover-listings";
 import { HomeContent } from "@features/home/components/home-content";
 import { HomeIntroCard } from "@features/home/components/home-intro-card";
 import { HomeSearch } from "@features/home/components/home-search";
@@ -11,13 +13,19 @@ import {
   selectAttention,
 } from "@features/rental/lib/rental-attention";
 import { rentalSummary } from "@shared/data/catalogue";
+import type { Filters } from "@shared/data/filters";
+import {
+  activeFilterCount,
+  encodeFilters,
+  NO_FILTERS,
+} from "@shared/data/filters";
 import { listingToPiece } from "@shared/data/listing-to-piece";
 import { useCatalogueGrid } from "@shared/hooks/use-catalogue-grid";
 import { usePublicListings } from "@shared/hooks/use-public-listings";
 import { Text } from "@wearly/ui-native/text";
 import { useRouter } from "expo-router";
-import { useMemo } from "react";
-import { ScrollView, View } from "react-native";
+import { useMemo, useState } from "react";
+import { Keyboard, ScrollView, View } from "react-native";
 
 /**
  * Home — the magazine marketplace.
@@ -42,8 +50,16 @@ const GRID_COUNT = 6;
 export default function HomeScreen() {
   const router = useRouter();
   const { state } = useSession();
+  const [query, setQuery] = useState("");
+  const [filters, setFilters] = useState<Filters>(NO_FILTERS);
+  const [sheetOpen, setSheetOpen] = useState(false);
   const { data: rawListings } = usePublicListings();
   const { data: rentals } = useAllRentals();
+  // The sheet's footer promises a real count. Asking the same server endpoint
+  // while the sheet is open keeps Home honest without filtering the rails with
+  // a second, local rule set. It is disabled while the sheet is closed.
+  const { data: filterPreview, isFetching: filterCountLoading } =
+    useDiscoverListings("", filters, null, { enabled: sheetOpen });
   const pieces = useMemo(
     () => (rawListings ?? []).map((listing) => listingToPiece(listing)),
     [rawListings]
@@ -93,10 +109,29 @@ export default function HomeScreen() {
   const open = (id: string) => router.push(ROUTES.product(id));
   const toProfile = () => router.navigate(ROUTES.profile);
   const toNotifications = () => router.push(ROUTES.notifications);
-  // Home search is an entry point: hand off to Discover focused, with no
-  // local filtering. `q` (even empty) is the focus signal.
-  const toDiscover = () =>
-    router.navigate({ params: { q: "" }, pathname: ROUTES.discover });
+  // Home search is an entry point: it opens the keyboard here, then hands the
+  // finished query to Discover on submit. The filter sheet is the same one
+  // Discover uses; applying hands its filters over rather than filtering Home.
+  const toDiscover = () => router.navigate(ROUTES.discover);
+  const submitSearch = () => {
+    const next = query.trim();
+    if (next.length === 0) {
+      return;
+    }
+    Keyboard.dismiss();
+    router.navigate({ params: { q: next }, pathname: ROUTES.discover });
+  };
+  const showFilteredResults = () => {
+    setSheetOpen(false);
+    router.navigate({
+      params: {
+        filters: encodeFilters(filters),
+        filtersAt: String(Date.now()),
+      },
+      pathname: ROUTES.discover,
+    });
+  };
+  const filterCount = activeFilterCount(filters);
 
   return (
     <View className="flex-1 bg-muted">
@@ -105,6 +140,8 @@ export default function HomeScreen() {
           white blocks stay flush at rest. */}
       <ScrollView
         contentContainerClassName="pb-0"
+        keyboardDismissMode="on-drag"
+        keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
         stickyHeaderIndices={[1]}
       >
@@ -120,7 +157,13 @@ export default function HomeScreen() {
             mid-scroll. Solid `bg-card` so scrolled content slides
             underneath it. */}
         <View className="rounded-b-5xl bg-card px-gutter pt-4 pb-5">
-          <HomeSearch onFilters={toDiscover} onPress={toDiscover} />
+          <HomeSearch
+            activeFilterCount={filterCount}
+            onChange={setQuery}
+            onFilters={() => setSheetOpen(true)}
+            onSubmit={submitSearch}
+            value={query}
+          />
         </View>
         {/* The muted gap lives here: transparent `pt-3` over the page
             background, then the full-bleed white sheet with rounded top
@@ -161,6 +204,16 @@ export default function HomeScreen() {
           </View>
         </View>
       </ScrollView>
+
+      <FilterSheet
+        filters={filters}
+        isUpdating={filterCountLoading}
+        onApply={setFilters}
+        onClose={() => setSheetOpen(false)}
+        onShowResults={showFilteredResults}
+        open={sheetOpen}
+        resultCount={filterPreview?.total ?? 0}
+      />
     </View>
   );
 }

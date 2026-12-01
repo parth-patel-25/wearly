@@ -91,7 +91,11 @@ search) rounded bottom-only, content sheet
 rounded top-only. Greeting scrolls away, search stays pinned — same order,
 same content, tab bar unchanged. Sheet bottom is flush: scroll container
 carries no extra padding (`pb-0`), inner sheet keeps `px-5 pt-5 pb-4` so the
-disclaimer ends 16px above the tab bar (2026-10-06).
+disclaimer ends 16px above the tab bar (2026-10-06). The pinned search is a
+real field (2026-12-01): tapping opens the keyboard on Home, submitting hands
+the query to Discover. The filter action opens Discover's own `FilterSheet`
+on Home; its result button hands the chosen filters to Discover instead of
+navigating on the icon tap.
 
 **The `List` tab replaced the centre `+`.** Listing used to be a fixed 48px filled
 circle wedged between Discover and Rentals — a button, not a destination, and the

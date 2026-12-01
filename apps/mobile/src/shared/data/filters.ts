@@ -1,6 +1,6 @@
 import { CONDITION_VALUES } from "@wearly/shared/enums";
 import type { Category, Condition, Piece } from "./catalogue";
-import { isAvailable, sizeOf } from "./catalogue";
+import { CATEGORIES, isAvailable, SIZE_FILTERS, sizeOf } from "./catalogue";
 
 export type { Condition } from "./catalogue";
 
@@ -57,7 +57,8 @@ export function applyFilters(
     }
     if (
       filters.conditions.length > 0 &&
-      (piece.condition === null || !filters.conditions.includes(piece.condition))
+      (piece.condition === null ||
+        !filters.conditions.includes(piece.condition))
     ) {
       return false;
     }
@@ -86,3 +87,63 @@ export function toggleIn<T>(list: readonly T[], value: T): T[] {
 
 /** The condition filter values. Canonical: nothing matches a null condition. */
 export const CONDITION_OPTIONS: readonly Condition[] = [...CONDITION_VALUES];
+
+/**
+ * Filters travel between Home and Discover as one opaque route param.
+ *
+ * Home opens the same sheet as Discover, so applying there has to hand the
+ * result to Discover. A JSON param keeps that contract in one place and lets
+ * the receiver validate rather than trust whatever a stale link carries.
+ */
+export function encodeFilters(filters: Filters): string {
+  return JSON.stringify(filters);
+}
+
+const CATEGORY_SET = new Set<string>(CATEGORIES);
+const CONDITION_SET = new Set<string>(CONDITION_VALUES);
+const SIZE_SET = new Set<string>(SIZE_FILTERS);
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+function stringList(value: unknown, allowed?: ReadonlySet<string>): string[] {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+  return value.filter(
+    (item): item is string =>
+      typeof item === "string" && (allowed === undefined || allowed.has(item))
+  );
+}
+
+function nullableNumber(value: unknown): number | null {
+  return typeof value === "number" && Number.isFinite(value) && value >= 0
+    ? value
+    : null;
+}
+
+/** Parse a route param produced by `encodeFilters`, rejecting bad shapes. */
+export function decodeFilters(raw: unknown): Filters | null {
+  if (typeof raw !== "string" || raw.length === 0) {
+    return null;
+  }
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return null;
+  }
+
+  if (typeof parsed !== "object" || parsed === null) {
+    return null;
+  }
+
+  const { categories, conditions, from, maxDailyRate, sizes } =
+    parsed as Record<string, unknown>;
+  return {
+    categories: stringList(categories, CATEGORY_SET) as Category[],
+    conditions: stringList(conditions, CONDITION_SET) as Condition[],
+    from: typeof from === "string" && ISO_DAY.test(from) ? from : null,
+    maxDailyRate: nullableNumber(maxDailyRate),
+    sizes: stringList(sizes, SIZE_SET),
+  };
+}

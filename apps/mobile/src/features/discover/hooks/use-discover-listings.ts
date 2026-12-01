@@ -18,7 +18,8 @@ const apiBase = process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:4000";
 export function useDiscoverListings(
   query: string,
   filters: Filters,
-  coords: NearbyCoordinates | null
+  coords: NearbyCoordinates | null,
+  options: { enabled?: boolean } = {}
 ) {
   const body: DiscoverListingsInput = {
     // "Available from" is a start day, and the API scores a blocked window
@@ -44,6 +45,7 @@ export function useDiscoverListings(
     // Keep the previous results during a re-query: the grid flashes neither a
     // "Show 0 pieces" footer nor a full-screen spinner, and the sheet's footer
     // can say "Updating…" while the new results are in.
+    enabled: options.enabled ?? true,
     placeholderData: keepPreviousData,
     queryFn: async () => {
       const response = await fetch(

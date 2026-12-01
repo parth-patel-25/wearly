@@ -46,6 +46,11 @@ export interface FilterSheetProps {
   isUpdating: boolean;
   onApply: (updater: Updater) => void;
   onClose: () => void;
+  /**
+   * Primary action. Defaults to closing the sheet (Discover's inline case);
+   * Home passes a hand-off that navigates to the results.
+   */
+  onShowResults?: () => void;
   open: boolean;
   resultCount: number;
 }
@@ -55,6 +60,7 @@ export function FilterSheet({
   isUpdating,
   onApply,
   onClose,
+  onShowResults,
   open,
   resultCount,
 }: FilterSheetProps) {
@@ -65,7 +71,11 @@ export function FilterSheet({
     <BottomSheet
       footer={
         <View className="gap-3">
-          <Button loading={isUpdating} onPress={onClose} size="lg">
+          <Button
+            loading={isUpdating}
+            onPress={onShowResults ?? onClose}
+            size="lg"
+          >
             {isUpdating
               ? "Updating…"
               : `Show ${resultCount} ${resultCount === 1 ? "piece" : "pieces"}`}
