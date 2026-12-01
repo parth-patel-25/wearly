@@ -22,12 +22,14 @@ import { ProfileStyle } from "./profile-style";
 export interface ProfileHeaderProps {
   onOpenActivity: () => void;
   onOpenRentals: () => void;
+  onPreviewPhoto: () => void;
   onSignIn: () => void;
 }
 
 export function ProfileHeader({
   onOpenActivity,
   onOpenRentals,
+  onPreviewPhoto,
   onSignIn,
 }: ProfileHeaderProps) {
   const { state } = useSession();
@@ -44,6 +46,7 @@ export function ProfileHeader({
         email={state.email}
         image={state.image}
         name={state.name}
+        onPreviewPhoto={onPreviewPhoto}
         onSignIn={onSignIn}
         sessionStatus={state.sessionStatus}
       />

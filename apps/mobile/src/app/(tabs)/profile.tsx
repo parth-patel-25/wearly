@@ -6,6 +6,7 @@ import { EditNameSheet } from "@features/profile/components/edit-name-sheet";
 import { EditPhotoSheet } from "@features/profile/components/edit-photo-sheet";
 import { ProfileFooter } from "@features/profile/components/profile-footer";
 import { ProfileHeader } from "@features/profile/components/profile-header";
+import { ProfilePhotoViewer } from "@features/profile/components/profile-photo-viewer";
 import { useSignOut } from "@features/profile/hooks/use-sign-out";
 import { useCatalogueGrid } from "@shared/hooks/use-catalogue-grid";
 import { EmptyState } from "@wearly/ui-native/display";
@@ -37,6 +38,7 @@ export default function ProfileScreen() {
   const { isSigningOut, signOut } = useSignOut();
   const [editNameOpen, setEditNameOpen] = useState(false);
   const [editPhotoOpen, setEditPhotoOpen] = useState(false);
+  const [photoPreviewOpen, setPhotoPreviewOpen] = useState(false);
   const [signOutOpen, setSignOutOpen] = useState(false);
   const hasPhoto = typeof state.image === "string" && state.image.length > 0;
 
@@ -69,6 +71,7 @@ export default function ProfileScreen() {
           <ProfileHeader
             onOpenActivity={() => router.push(ROUTES.activity)}
             onOpenRentals={() => router.push(ROUTES.rentals)}
+            onPreviewPhoto={() => setPhotoPreviewOpen(true)}
             onSignIn={() => router.push(ROUTES.signIn)}
           />
         }
@@ -88,6 +91,12 @@ export default function ProfileScreen() {
         name={state.name}
         onClose={() => setEditPhotoOpen(false)}
         open={editPhotoOpen}
+      />
+
+      <ProfilePhotoViewer
+        image={state.image}
+        onClose={() => setPhotoPreviewOpen(false)}
+        visible={photoPreviewOpen}
       />
 
       <ConfirmSheet

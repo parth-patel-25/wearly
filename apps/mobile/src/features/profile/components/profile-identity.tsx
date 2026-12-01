@@ -3,7 +3,7 @@ import { Avatar } from "@wearly/ui-native/avatar";
 import { Button } from "@wearly/ui-native/button";
 import { Skeleton } from "@wearly/ui-native/skeleton";
 import { Text } from "@wearly/ui-native/text";
-import { View } from "react-native";
+import { Pressable, View } from "react-native";
 
 /**
  * Profile identity.
@@ -27,6 +27,7 @@ export interface ProfileIdentityProps {
   /** Profile photo from the provider, when there is one. */
   image: string | null;
   name: string | null;
+  onPreviewPhoto: () => void;
   onSignIn: () => void;
   sessionStatus: SessionStatus;
 }
@@ -35,6 +36,7 @@ export function ProfileIdentity({
   email,
   image,
   name,
+  onPreviewPhoto,
   onSignIn,
   sessionStatus,
 }: ProfileIdentityProps) {
@@ -72,7 +74,21 @@ export function ProfileIdentity({
 
   return (
     <View className="flex-row items-center gap-4">
-      <Avatar name={name ?? undefined} size="xl" src={image ?? undefined} />
+      {image ? (
+        <Pressable
+          accessibilityHint="Opens a full-screen preview"
+          accessibilityLabel={
+            name ? `${name}'s profile photo` : "Profile photo"
+          }
+          accessibilityRole="imagebutton"
+          hitSlop={8}
+          onPress={onPreviewPhoto}
+        >
+          <Avatar name={name ?? undefined} size="xl" src={image} />
+        </Pressable>
+      ) : (
+        <Avatar name={name ?? undefined} size="xl" />
+      )}
       <View className="flex-1 gap-1">
         <Text numberOfLines={1} variant="headingLg">
           {name ?? "Your Wearly profile"}
