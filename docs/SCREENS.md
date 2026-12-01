@@ -161,7 +161,8 @@ screens and endpoints, so they stay unticked until the UI ships.
   in-screen back row, no tab-bar highlight, reached from Profile → Your
   rentals, the Home rental card, Activity and the post-request confirmation.
   Session loading is a third state, so a signed-in cold start no longer flashes
-  the guest view.
+  the guest view. Each role is its own query, so switching Renting → Lending
+  shows card skeletons instead of a misleading empty list.
 - [x] 33 Activity — attention inbox at `/activity`, reached from Profile → Your
   rentals. Derived from `GET /rentals?role=all`; every row maps to a real status
   and deep-links to `/rental/[id]`. No unread state, no new backend.

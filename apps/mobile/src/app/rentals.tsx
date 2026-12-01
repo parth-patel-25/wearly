@@ -1,6 +1,7 @@
 import { useSession } from "@core/providers/session-provider";
 import { ROUTES, rentalFor } from "@core/routing/routes";
 import { RentalCard } from "@features/rental/components/rental-card";
+import { RentalListSkeleton } from "@features/rental/components/rental-list-skeleton";
 import type { RentalRole } from "@features/rental/hooks/use-rentals";
 import { useRentals } from "@features/rental/hooks/use-rentals";
 import {
@@ -125,6 +126,10 @@ export default function RentalsScreen() {
               Try again
             </Button>
           </View>
+        ) : null}
+
+        {state.isAuthenticated && !error && isPending ? (
+          <RentalListSkeleton />
         ) : null}
 
         {state.isAuthenticated && !(isPending || error) && total === 0 ? (
