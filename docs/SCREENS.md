@@ -180,6 +180,8 @@ never a local mock of a notification the API did not send.
   tap deep-links to the referenced booking/product, mark read on open,
   "Mark all read". Rows never show an event the API did not record.
 - [ ] 36 Notification settings — `/settings/notifications`, from Profile.
+  Switches use the design system's animated `Switch` (fill + thumb on the UI
+  thread), not the platform control.
   Booking updates and "Ideas & reminders" switches, quiet hours, and the OS
   permission state. Explanatory copy, no dark patterns; denied permission leaves
   the rest of the app untouched.

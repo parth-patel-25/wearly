@@ -30,7 +30,8 @@
     "./hero-provider": "./src/hero-provider.tsx",
     "./hero-layer": "./src/hero-layer.tsx",
     "./skeleton": "./src/skeleton.tsx",
-    "./spinner": "./src/spinner.tsx"  },
+    "./spinner": "./src/spinner.tsx",
+    "./switch": "./src/switch.tsx"  },
   "scripts": {
     "clean": "rm -rf .turbo *.tsbuildinfo",
     "typecheck": "tsc --noEmit"

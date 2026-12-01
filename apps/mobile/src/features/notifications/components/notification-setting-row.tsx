@@ -1,6 +1,6 @@
+import { Switch } from "@wearly/ui-native/switch";
 import { Text } from "@wearly/ui-native/text";
-import { Pressable, Switch, View } from "react-native";
-import { useCSSVariable, useUniwind } from "uniwind";
+import { Pressable, View } from "react-native";
 
 /**
  * One preference row.
@@ -8,6 +8,10 @@ import { useCSSVariable, useUniwind } from "uniwind";
  * The switch saves the moment it is toggled — a settings screen that needs a
  * Save button for three switches is a screen people leave without saving. The
  * row's own copy is static; the screen decides what the change means.
+ *
+ * The control is the design system's animated `Switch`, not the platform one:
+ * the fill and thumb travel together on the UI thread, so the tap reads as one
+ * smooth state change rather than a snap.
  */
 
 export interface NotificationSettingRowProps {
@@ -25,15 +29,6 @@ export function NotificationSettingRow({
   onValueChange,
   value,
 }: NotificationSettingRowProps) {
-  const { theme } = useUniwind();
-  const trackOn = String(useCSSVariable("--wearly-primary") ?? "");
-  const trackOff = String(useCSSVariable("--wearly-border") ?? "");
-  const thumb = String(
-    useCSSVariable(
-      theme === "dark" ? "--wearly-card-foreground" : "--wearly-card"
-    ) ?? ""
-  );
-
   return (
     <Pressable
       accessibilityRole="switch"
@@ -49,12 +44,9 @@ export function NotificationSettingRow({
         </Text>
       </View>
       <Switch
-        accessibilityLabel={label}
         disabled={disabled}
-        ios_backgroundColor={trackOff}
+        label={label}
         onValueChange={onValueChange}
-        thumbColor={thumb}
-        trackColor={{ false: trackOff, true: trackOn }}
         value={value}
       />
     </Pressable>
