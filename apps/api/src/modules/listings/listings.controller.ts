@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Post } from "@nestjs/common";
+import { Body, Controller, Get, Header, Param, Post } from "@nestjs/common";
 import type { UserSession } from "@thallesp/nestjs-better-auth";
 import { AllowAnonymous, Session } from "@thallesp/nestjs-better-auth";
 import {
@@ -44,8 +44,16 @@ export class ListingsController {
     return this.discovery.discover(body);
   }
 
+  /**
+   * Anonymous and cacheable, so the edge network answers repeat views without
+   * waking the function. `stale-while-revalidate` keeps Home instant after the
+   * minute lapses: the cached feed is served while the refresh lands in the
+   * background. Publishing a listing is not a real-time event, so a minute of
+   * lag is the right trade for never showing a buyer a cold-start spinner.
+   */
   @Get("public")
   @AllowAnonymous()
+  @Header("Cache-Control", "public, s-maxage=60, stale-while-revalidate=300")
   listPublished(): Promise<Listing[]> {
     return this.service.listPublished();
   }

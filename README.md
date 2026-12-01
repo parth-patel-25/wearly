@@ -260,6 +260,22 @@ new QueryClient({
 Opt a query out with `refetchOnWindowFocus: false`, and give it a `staleTime`
 if focus refetching is too eager for that screen.
 
+### The public catalogue feed
+
+`GET /api/listings/public` is the one read every browsing screen shares (Home,
+Discover's rails, Saved), and it has two layers of caching because a cold
+serverless function is the slowest thing in the app:
+
+- **Edge:** the endpoint sends
+  `Cache-Control: public, s-maxage=60, stale-while-revalidate=300`, so Vercel's
+  network answers repeat views without waking the function and serves the
+  previous minute's feed instantly while it revalidates.
+- **Client:** `usePublicListings` (`apps/mobile/src/shared/hooks/use-public-listings.ts`)
+  keeps 60 seconds of `staleTime`. A tab switch re-renders from cache; the
+  request only goes out once the data is actually stale. The splash prefetches
+  the same query so the first request overlaps the boot animation instead of
+  starting when Home mounts.
+
 ## Adding shadcn/ui components
 
 ```bash

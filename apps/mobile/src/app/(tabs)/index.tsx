@@ -5,6 +5,7 @@ import { useDiscoverListings } from "@features/discover/hooks/use-discover-listi
 import { HomeContent } from "@features/home/components/home-content";
 import { HomeIntroCard } from "@features/home/components/home-intro-card";
 import { HomeSearch } from "@features/home/components/home-search";
+import { HomeSkeleton } from "@features/home/components/home-skeleton";
 import { RecommendedGrid } from "@features/home/components/recommended-grid";
 import { HomeRentalCard } from "@features/rental/components/home-rental-card";
 import { useAllRentals } from "@features/rental/hooks/use-rentals";
@@ -53,7 +54,7 @@ export default function HomeScreen() {
   const [query, setQuery] = useState("");
   const [filters, setFilters] = useState<Filters>(NO_FILTERS);
   const [sheetOpen, setSheetOpen] = useState(false);
-  const { data: rawListings } = usePublicListings();
+  const { data: rawListings, error: listingsError } = usePublicListings();
   const { data: rentals } = useAllRentals();
   // The sheet's footer promises a real count. Asking the same server endpoint
   // while the sheet is open keeps Home honest without filtering the rails with
@@ -177,29 +178,36 @@ export default function HomeScreen() {
                   onOpen={() => router.push(rentalFor(homeAttention.rental.id))}
                 />
               ) : null}
-              <HomeContent
-                favourites={favourites}
-                fresh={fresh}
-                onExploreHero={toDiscover}
-                onFavourite={onFavourite}
-                onOpen={open}
-                onSeeAll={toDiscover}
-                pieces={pieces}
-                trending={trending}
-              />
-              <View className="gap-4">
-                <RecommendedGrid
-                  favourites={favourites}
-                  items={recommended}
-                  onFavourite={onFavourite}
-                  onOpen={open}
-                />
-                {pieces.length === 0 ? (
-                  <Text tone="muted-foreground" variant="caption">
-                    No pieces listed yet — be the first to share your wardrobe.
-                  </Text>
-                ) : null}
-              </View>
+              {rawListings === undefined && !listingsError ? (
+                <HomeSkeleton />
+              ) : (
+                <>
+                  <HomeContent
+                    favourites={favourites}
+                    fresh={fresh}
+                    onExploreHero={toDiscover}
+                    onFavourite={onFavourite}
+                    onOpen={open}
+                    onSeeAll={toDiscover}
+                    pieces={pieces}
+                    trending={trending}
+                  />
+                  <View className="gap-4">
+                    <RecommendedGrid
+                      favourites={favourites}
+                      items={recommended}
+                      onFavourite={onFavourite}
+                      onOpen={open}
+                    />
+                    {pieces.length === 0 ? (
+                      <Text tone="muted-foreground" variant="caption">
+                        No pieces listed yet — be the first to share your
+                        wardrobe.
+                      </Text>
+                    ) : null}
+                  </View>
+                </>
+              )}
             </View>
           </View>
         </View>

@@ -22,7 +22,7 @@ Proves the design language and the hero-expansion interaction end to end.
   performance plays once per install — later launches get a short handover.
   The splash waits for the session cookie, with a 5s timeout that falls back
   to Home rather than stranding anyone.
-- [x] 02 Home — magazine marketplace at `/(tabs)` (single Home; v1/v2 variants removed 2026-10-05)
+- [x] 02 Home — magazine marketplace at `/(tabs)` (single Home; v1/v2 variants removed 2026-10-05). First paint shows a hero/rail/grid skeleton while the catalogue loads, so a cold API never reads as an empty marketplace.
 - [x] 03 Search — in Discover
 - [x] 04 Categories — in Discover (chip rail)
 - [x] 05 Product grid — FlashList grid in Home and Discover

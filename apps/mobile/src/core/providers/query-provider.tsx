@@ -16,6 +16,11 @@ import { useFocusRefetch } from "./use-focus-refetch";
  * because native has no window to focus, and `useAuthOnlineState` keeps the
  * auth session's own refetch gate from reading the phone as permanently
  * offline.
+ *
+ * Defaults stay freshness-first (`staleTime: 0`): a screen showing an account's
+ * own data should reconcile on focus. Browsing feeds opt out per query with
+ * their own `staleTime` — see `usePublicListings` — because re-reading a
+ * catalogue the user just looked at only adds latency.
  */
 export function QueryProvider({ children }: { children: ReactNode }) {
   const [queryClient] = useState(

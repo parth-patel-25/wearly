@@ -6,6 +6,8 @@ import {
   type OnboardingRecord,
   registerLaunch,
 } from "@features/welcome/lib/onboarding-storage";
+import { publicListingsQuery } from "@shared/hooks/use-public-listings";
+import { useQueryClient } from "@tanstack/react-query";
 import type { Href } from "expo-router";
 import { useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
@@ -40,10 +42,20 @@ type BootState =
 export default function SplashScreen() {
   const router = useRouter();
   const { state } = useSession();
+  const queryClient = useQueryClient();
   const [animationDone, setAnimationDone] = useState(false);
   const [boot, setBoot] = useState<BootState>({ status: "reading" });
   const [sessionWaitOver, setSessionWaitOver] = useState(false);
   const [target, setTarget] = useState<Href | null>(null);
+
+  // Start the catalogue request while the brand moment plays. The first query
+  // of a session is the one that pays for a serverless cold start, so it runs
+  // here instead of waiting for Home to mount; Home joins the same in-flight
+  // request through the shared query key. A failure is left to Home's own
+  // query to report — the splash never blocks navigation on the feed.
+  useEffect(() => {
+    queryClient.prefetchQuery(publicListingsQuery).catch(() => undefined);
+  }, [queryClient]);
 
   // Read the device record once. A storage failure is not a reason to trap the
   // user: assume a returning, onboarded device and let them browse.
