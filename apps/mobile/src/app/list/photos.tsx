@@ -3,13 +3,14 @@ import { useListingDraft } from "@features/listing/providers/listing-draft-provi
 import { uploadImage } from "@shared/lib/upload-image";
 import { STORAGE_FOLDERS } from "@wearly/shared/enums";
 import { Button } from "@wearly/ui-native/button";
+import { Icon } from "@wearly/ui-native/icon";
 import { Skeleton } from "@wearly/ui-native/skeleton";
 import { Text } from "@wearly/ui-native/text";
 import { useToast } from "@wearly/ui-native/toast";
 import { launchCameraAsync } from "expo-image-picker";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { Image, ScrollView, View } from "react-native";
+import { Image, Pressable, ScrollView, View } from "react-native";
 
 const MAX = 8;
 
@@ -156,18 +157,13 @@ export default function PhotosScreen() {
 }
 
 function PressableCover({ onPress }: { onPress: () => void }) {
-  const { Pressable } = require("react-native");
   return (
     <Pressable
+      accessibilityLabel="Use this photo as the cover"
+      accessibilityRole="button"
+      className="absolute right-1.5 bottom-1.5 rounded-pill border border-border bg-background/90 px-2 py-1 active:bg-muted"
+      hitSlop={6}
       onPress={onPress}
-      style={{
-        backgroundColor: "#fff",
-        borderRadius: 12,
-        bottom: 4,
-        padding: 4,
-        position: "absolute",
-        right: 4,
-      }}
     >
       <Text variant="caption">Set cover</Text>
     </Pressable>
@@ -175,22 +171,18 @@ function PressableCover({ onPress }: { onPress: () => void }) {
 }
 
 function PressableRemove({ onPress }: { onPress: () => void }) {
-  const { Pressable } = require("react-native");
   return (
     <Pressable
+      accessibilityLabel="Remove photo"
+      accessibilityRole="button"
+      // A round chip, not a glyph with a hardcoded `#0008` wash: the icon needs
+      // a real 28px target to be tappable, and `bg-background` follows the theme
+      // so the control stays legible over both a bright and a dark photo.
+      className="absolute top-1.5 right-1.5 size-7 items-center justify-center rounded-pill border border-border bg-background/90 active:bg-muted"
+      hitSlop={8}
       onPress={onPress}
-      style={{
-        backgroundColor: "#0008",
-        borderRadius: 12,
-        padding: 4,
-        position: "absolute",
-        right: 4,
-        top: 4,
-      }}
     >
-      <Text tone="primary-foreground" variant="caption">
-        ×
-      </Text>
+      <Icon name="close" size="xs" />
     </Pressable>
   );
 }

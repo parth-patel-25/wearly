@@ -198,7 +198,9 @@ Two-sided marketplace. Friendly and guided, never a seller dashboard.
 
 - [ ] 21 Add/list clothing
 - [ ] 22 Upload photos — `/list/photos`: camera-only capture, one "Take photo"
-  action (no gallery), up to eight shots, cover + set cover + remove per shot
+  action (no gallery), up to eight shots. Each tile carries a round,
+  theme-aware close chip to remove it and a "Set cover" pill on the shot that
+  is not the cover
 - [ ] 23 Set price
 - [ ] 24 Set availability
 - [ ] 25 Listing published
