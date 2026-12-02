@@ -4,10 +4,16 @@ import {
   STYLING_FOR_ICONS,
   WEARS_ICONS,
 } from "@features/welcome/lib/onboarding-icons";
-import { STYLING_FOR, WEARS } from "@shared/constants/style-options";
+import {
+  STYLING_FOR,
+  type StylingFor,
+  WEARS,
+  type Wears,
+} from "@shared/constants/style-options";
 import { BottomSheet } from "@wearly/ui-native/bottom-sheet";
 import { Button } from "@wearly/ui-native/button";
 import { Text } from "@wearly/ui-native/text";
+import { useEffect, useState } from "react";
 import { View } from "react-native";
 
 /**
@@ -18,6 +24,11 @@ import { View } from "react-native";
  * Profile, so completion could never reach 100%. This sheet reuses the same
  * options, glyphs and `personalise` action as Welcome, so the answers land in
  * the one place the progress panel already reads.
+ *
+ * Selections are held locally and written once on close. Dispatching on every
+ * tap would update the session context and re-render the whole tab tree while
+ * the sheet is open, which is what made a tap feel late. The trade-off is that
+ * progress moves when the sheet closes, not mid-selection.
  *
  * The answers are session-local today, which is why the caption says so. When
  * account persistence lands, this sheet becomes the write surface as well; the
@@ -30,21 +41,40 @@ export interface StyleAnswersSheetProps {
 
 export function StyleAnswersSheet({ onClose, open }: StyleAnswersSheetProps) {
   const { dispatch, state } = useSession();
+  const [stylingFor, setStylingFor] = useState<StylingFor | null>(null);
+  const [wears, setWears] = useState<Wears | null>(null);
 
-  // Narrow the stored strings back to the option vocabulary instead of casting:
-  // a value that no longer matches an option should simply read as unanswered.
-  const stylingFor =
-    STYLING_FOR.find((option) => option === state.stylingFor) ?? null;
-  const wears = WEARS.find((option) => option === state.wears) ?? null;
+  // Every open starts from the answers the session actually holds. A value
+  // outside the current vocabulary reads as unanswered instead of being cast.
+  useEffect(() => {
+    if (!open) {
+      return;
+    }
+    setStylingFor(
+      STYLING_FOR.find((option) => option === state.stylingFor) ?? null
+    );
+    setWears(WEARS.find((option) => option === state.wears) ?? null);
+  }, [open, state.stylingFor, state.wears]);
+
+  /** Write the draft once, then let the parent dismiss the sheet. */
+  const close = () => {
+    if (stylingFor !== null && stylingFor !== state.stylingFor) {
+      dispatch({ field: "stylingFor", style: stylingFor, type: "personalise" });
+    }
+    if (wears !== null && wears !== state.wears) {
+      dispatch({ field: "wears", style: wears, type: "personalise" });
+    }
+    onClose();
+  };
 
   return (
     <BottomSheet
       footer={
-        <Button onPress={onClose} size="lg">
+        <Button onPress={close} size="lg">
           Done
         </Button>
       }
-      onClose={onClose}
+      onClose={close}
       open={open}
       title="Your style"
     >
@@ -53,9 +83,7 @@ export function StyleAnswersSheet({ onClose, open }: StyleAnswersSheetProps) {
           <Text variant="headingSm">Who are we styling for?</Text>
           <OptionGrid
             icons={STYLING_FOR_ICONS}
-            onSelect={(style) =>
-              dispatch({ field: "stylingFor", style, type: "personalise" })
-            }
+            onSelect={setStylingFor}
             options={STYLING_FOR}
             selected={stylingFor}
           />
@@ -65,9 +93,7 @@ export function StyleAnswersSheet({ onClose, open }: StyleAnswersSheetProps) {
           <Text variant="headingSm">What do you usually wear?</Text>
           <OptionGrid
             icons={WEARS_ICONS}
-            onSelect={(style) =>
-              dispatch({ field: "wears", style, type: "personalise" })
-            }
+            onSelect={setWears}
             options={WEARS}
             selected={wears}
           />
