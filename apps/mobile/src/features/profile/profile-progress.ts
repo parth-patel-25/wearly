@@ -19,20 +19,25 @@ export interface ProfileState {
 
 export interface ProfileStep {
   done: (state: ProfileState) => boolean;
+  /** Stable key for code that needs to reason about a specific step. */
+  id: "account" | "stylingFor" | "wears";
   label: string;
 }
 
 export const PROFILE_STEPS: readonly ProfileStep[] = [
   {
     done: (state) => state.isAuthenticated,
+    id: "account",
     label: "Create your account",
   },
   {
     done: (state) => state.stylingFor !== null,
+    id: "stylingFor",
     label: "Tell us who you are styling",
   },
   {
     done: (state) => state.wears !== null,
+    id: "wears",
     label: "Share what you wear",
   },
 ] as const;

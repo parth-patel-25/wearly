@@ -120,7 +120,10 @@ The bar keeps one sliding pill across all four; see `DESIGN_SYSTEM.md` §10.
 - [ ] 19 Reviews — must ship as an honest empty state, never fabricated
 - [ ] 20 Seller profile
 - [ ] Profile completion (progressive, §6.2) — progress logic fixed in Phase 1
-  (`docs/PROFILE_PHASES.md`); the Phase 2 profile destinations are still pending
+  (`docs/PROFILE_PHASES.md`) and a signed-in user who skipped onboarding can
+  answer both style questions from the progress panel, so 100% is reachable
+  in-session; cross-device persistence of the answers is still pending, along
+  with the other Phase 2 profile destinations
 
 ## Phase 2a — In-person rentals
 

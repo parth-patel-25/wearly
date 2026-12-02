@@ -242,9 +242,13 @@ continue with your rental" — and never throw the user onto a generic login pag
 ### 6.2 Profile completion
 
 Once an account exists, completion is progressive and always visible: a progress
-indicator at the top, `10% → 25% → 40% …` and small positive messages ("Nice.
+indicator at the top, `33% → 67% → 100%` across the three achievable steps
+(account, styling-for, what-you-wear) and small positive messages ("Nice.
 We're getting to know your style."). The psychology is *"I've already started"*,
-not *"I have to fill out a huge form"*. Never manipulative.
+not *"I have to fill out a huge form"*. Never manipulative. Answers collected
+before sign-up are reused, so an account created after onboarding starts at the
+step it actually reached; a user who skipped is asked again from the progress
+panel rather than having a gender guessed for them.
 
 ---
 

@@ -20,6 +20,7 @@ import { ProfileStyle } from "./profile-style";
  */
 
 export interface ProfileHeaderProps {
+  onAnswerStyle: () => void;
   onOpenActivity: () => void;
   onOpenRentals: () => void;
   onPreviewPhoto: () => void;
@@ -27,6 +28,7 @@ export interface ProfileHeaderProps {
 }
 
 export function ProfileHeader({
+  onAnswerStyle,
   onOpenActivity,
   onOpenRentals,
   onPreviewPhoto,
@@ -58,7 +60,10 @@ export function ProfileHeader({
         />
       )}
 
-      <ProfileProgressPanel state={profileState} />
+      <ProfileProgressPanel
+        onAnswerStyle={onAnswerStyle}
+        state={profileState}
+      />
 
       {state.stylingFor === null && state.wears === null ? null : (
         <ProfileStyle stylingFor={state.stylingFor} wears={state.wears} />

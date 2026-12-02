@@ -1,8 +1,16 @@
+import {
+  type SessionState,
+  useSession,
+} from "@core/providers/session-provider";
 import { datesFor, ROUTES } from "@core/routing/routes";
 import { useFavourites } from "@features/favourites/hooks/use-favourites";
 import { FullScreenImageViewer } from "@features/product/components/image-viewer";
 import { ProductSkeleton } from "@features/product/components/product-skeleton";
 import { useHeroParallax } from "@features/product/hooks/use-hero-parallax";
+import {
+  type ProfileProgress,
+  profileProgress,
+} from "@features/profile/profile-progress";
 import type { Piece } from "@shared/data/catalogue";
 import {
   CONDITION_LABEL,
@@ -98,8 +106,36 @@ interface ProductDetailProps {
   piece: Piece;
 }
 
+/**
+ * The "About Wearly" caption under the completion bar.
+ *
+ * The bar used to be a hardcoded 10% with guest copy, which told a signed-in
+ * person they had barely started while telling a guest about progress they
+ * cannot see. The number now comes from the same `profileProgress` the Profile
+ * screen uses, and the sentence follows the session: an account hears its next
+ * real step, a guest hears the truth that browsing needs no account, and a
+ * session that has not answered yet is not called a guest.
+ */
+function profileHintFor(
+  state: SessionState,
+  progress: ProfileProgress
+): string {
+  if (state.sessionStatus === "pending") {
+    return "One moment — we are checking your Wearly profile.";
+  }
+  if (!state.isAuthenticated) {
+    return "Browsing never needs an account. You will only be asked when you rent, save or list.";
+  }
+  if (progress.nextStep) {
+    return `Next: ${progress.nextStep.label.toLowerCase()}. It takes a minute, and nothing else waits on it.`;
+  }
+  return "Your profile is complete. Everything else is optional.";
+}
+
 function ProductDetail({ piece }: ProductDetailProps) {
   const router = useRouter();
+  const { state } = useSession();
+  const progress = profileProgress(state);
   const { isSaved, toggle } = useFavourites();
   const size = sizeOf(piece);
   const parallax = useHeroParallax();
@@ -359,10 +395,14 @@ function ProductDetail({ piece }: ProductDetailProps) {
 
           <Section title="About Wearly">
             <View className="gap-3">
-              <ProgressBar label="Your Wearly profile" value={10} />
+              {state.isAuthenticated ? (
+                <ProgressBar
+                  label="Your Wearly profile"
+                  value={progress.percent}
+                />
+              ) : null}
               <Text tone="muted-foreground" variant="caption">
-                Browsing never needs an account. You will only be asked when you
-                rent, save or list.
+                {profileHintFor(state, progress)}
               </Text>
             </View>
           </Section>

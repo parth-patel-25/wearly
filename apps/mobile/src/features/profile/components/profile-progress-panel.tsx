@@ -1,3 +1,4 @@
+import { Button } from "@wearly/ui-native/button";
 import { Panel } from "@wearly/ui-native/card";
 import { ProgressBar } from "@wearly/ui-native/display";
 import { Text } from "@wearly/ui-native/text";
@@ -14,15 +15,27 @@ import { PROFILE_STEPS, profileProgress } from "../profile-progress";
  * progress exists. Only achievable steps count — see `profile-progress.ts` —
  * so the number can honestly reach 100% and never stalls on a feature that has
  * not shipped.
+ *
+ * The two style steps can be skipped during onboarding. When that happens the
+ * panel offers the same questions again, because a step the user cannot answer
+ * is a step that makes 100% impossible.
  */
 
 export interface ProfileProgressPanelProps {
+  /** Opens the style questions. Omit where they cannot be edited. */
+  onAnswerStyle?: () => void;
   state: ProfileState;
 }
 
-export function ProfileProgressPanel({ state }: ProfileProgressPanelProps) {
+export function ProfileProgressPanel({
+  onAnswerStyle,
+  state,
+}: ProfileProgressPanelProps) {
   const { completed, percent } = profileProgress(state);
   const isComplete = percent >= 100;
+  const styleIncomplete = PROFILE_STEPS.some(
+    (step) => step.id !== "account" && !step.done(state)
+  );
   let message = "Nice. We're getting to know your style.";
   if (isComplete) {
     message = "Your profile is complete. Everything else is optional.";
@@ -64,6 +77,12 @@ export function ProfileProgressPanel({ state }: ProfileProgressPanelProps) {
         <Text tone="muted-foreground" variant="caption">
           {message}
         </Text>
+
+        {state.isAuthenticated && styleIncomplete && onAnswerStyle ? (
+          <Button onPress={onAnswerStyle} size="sm" variant="outline">
+            Tell us your style
+          </Button>
+        ) : null}
       </View>
     </Panel>
   );

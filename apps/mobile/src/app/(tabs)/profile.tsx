@@ -8,6 +8,7 @@ import { ProfileFooter } from "@features/profile/components/profile-footer";
 import { ProfileHeader } from "@features/profile/components/profile-header";
 import { ProfilePhotoViewer } from "@features/profile/components/profile-photo-viewer";
 import { SavedGridSkeleton } from "@features/profile/components/saved-grid-skeleton";
+import { StyleAnswersSheet } from "@features/profile/components/style-answers-sheet";
 import { useSignOut } from "@features/profile/hooks/use-sign-out";
 import { useCatalogueGrid } from "@shared/hooks/use-catalogue-grid";
 import { EmptyState } from "@wearly/ui-native/display";
@@ -41,6 +42,7 @@ export default function ProfileScreen() {
   const [editPhotoOpen, setEditPhotoOpen] = useState(false);
   const [photoPreviewOpen, setPhotoPreviewOpen] = useState(false);
   const [signOutOpen, setSignOutOpen] = useState(false);
+  const [styleOpen, setStyleOpen] = useState(false);
   const hasPhoto = typeof state.image === "string" && state.image.length > 0;
 
   const saved = useSavedListings();
@@ -74,6 +76,7 @@ export default function ProfileScreen() {
         }
         header={
           <ProfileHeader
+            onAnswerStyle={() => setStyleOpen(true)}
             onOpenActivity={() => router.push(ROUTES.activity)}
             onOpenRentals={() => router.push(ROUTES.rentals)}
             onPreviewPhoto={() => setPhotoPreviewOpen(true)}
@@ -97,6 +100,8 @@ export default function ProfileScreen() {
         onClose={() => setEditPhotoOpen(false)}
         open={editPhotoOpen}
       />
+
+      <StyleAnswersSheet onClose={() => setStyleOpen(false)} open={styleOpen} />
 
       <ProfilePhotoViewer
         image={state.image}
