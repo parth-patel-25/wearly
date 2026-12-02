@@ -16,13 +16,41 @@ import { RentalPaymentService } from "./rental-payments.service.js";
  */
 @Injectable()
 export class RentalMaintenanceService {
+  /** At most one pass per instance in this window. */
+  private static readonly WINDOW_MS = 15_000;
+  private lastRunAt = 0;
+  private inFlight: Promise<void> | null = null;
+
   constructor(
     private readonly notifications: RentalNotificationEventsService,
     private readonly payments: RentalPaymentService
   ) {}
 
-  async run(): Promise<void> {
-    await Promise.all([this.expireStaleRequests(), this.flagDueReturns()]);
+  /**
+   * Both list reads and detail reads call this, and every call used to scan
+   * for stale requests and due returns before answering the user's request.
+   * The scan is idempotent and the scheduler covers the same ground, so a
+   * short per-instance window removes that repeated work from the hot path
+   * without delaying a transition by more than a few seconds.
+   */
+  run(): Promise<void> {
+    if (this.inFlight) {
+      return this.inFlight;
+    }
+    const now = Date.now();
+    if (now - this.lastRunAt < RentalMaintenanceService.WINDOW_MS) {
+      return Promise.resolve();
+    }
+    this.lastRunAt = now;
+    this.inFlight = Promise.all([
+      this.expireStaleRequests(),
+      this.flagDueReturns(),
+    ])
+      .then(() => undefined)
+      .finally(() => {
+        this.inFlight = null;
+      });
+    return this.inFlight;
   }
 
   /** Expiry also releases a real authorization; the placeholder is a no-op. */

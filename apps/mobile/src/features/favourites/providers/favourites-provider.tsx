@@ -66,6 +66,9 @@ export function FavouritesProvider({ children }: { children: ReactNode }) {
     enabled: state.isAuthenticated,
     queryFn: getAccountFavourites,
     queryKey: FAVOURITES_KEY,
+    // Toggles invalidate this key explicitly, so focus can reuse the list
+    // instead of paying for another request every time Profile comes back.
+    staleTime: 30_000,
   });
 
   // Mirror the server list into the id state. The query data itself is never

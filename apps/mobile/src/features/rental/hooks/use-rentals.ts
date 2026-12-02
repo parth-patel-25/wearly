@@ -25,6 +25,10 @@ export function useRentals(role: RentalRole) {
     enabled: state.isAuthenticated,
     queryFn: () => rentalApi.list({ limit: 50, offset: 0, role }),
     queryKey: rentalKeys.list(role),
+    // A rental list changes only when someone acts on it; re-reading it on
+    // every tab focus is what made a warm screen wait on a cold API for no
+    // new information. Actions invalidate the key explicitly.
+    staleTime: 15_000,
   });
 }
 
@@ -43,6 +47,7 @@ export function useAllRentals() {
     enabled: state.isAuthenticated,
     queryFn: () => rentalApi.list({ limit: 50, offset: 0, role: "all" }),
     queryKey: rentalKeys.list("all"),
+    staleTime: 15_000,
   });
 }
 
@@ -53,5 +58,6 @@ export function useRental(id: string) {
     enabled: state.isAuthenticated && id.length > 0,
     queryFn: () => rentalApi.detail(id),
     queryKey: rentalKeys.detail(id),
+    staleTime: 10_000,
   });
 }

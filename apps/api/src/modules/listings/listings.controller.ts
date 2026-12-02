@@ -65,6 +65,7 @@ export class ListingsController {
 
   @Get(":id")
   @AllowAnonymous()
+  @Header("Cache-Control", "public, s-maxage=60, stale-while-revalidate=300")
   get(
     @Param("id", new ZodValidationPipe(idSchema)) id: string
   ): Promise<Listing | null> {

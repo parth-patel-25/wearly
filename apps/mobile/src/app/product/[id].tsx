@@ -1,8 +1,8 @@
 import { datesFor, ROUTES } from "@core/routing/routes";
+import { useFavourites } from "@features/favourites/hooks/use-favourites";
 import { FullScreenImageViewer } from "@features/product/components/image-viewer";
 import { ProductSkeleton } from "@features/product/components/product-skeleton";
 import { useHeroParallax } from "@features/product/hooks/use-hero-parallax";
-import { useFavourites } from "@features/favourites/hooks/use-favourites";
 import type { Piece } from "@shared/data/catalogue";
 import {
   CONDITION_LABEL,
@@ -12,8 +12,9 @@ import {
 } from "@shared/data/catalogue";
 import { distanceLabelOf, listingToPiece } from "@shared/data/listing-to-piece";
 import { formatDate } from "@shared/lib/format-date";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { API_ROUTES } from "@wearly/shared/api/routes";
+import type { Listing } from "@wearly/shared/api/types";
 import { Avatar } from "@wearly/ui-native/avatar";
 import { Badge } from "@wearly/ui-native/badge";
 import { Button, IconButton } from "@wearly/ui-native/button";
@@ -48,12 +49,16 @@ import Animated, { useAnimatedStyle } from "react-native-reanimated";
 export default function ProductScreen() {
   const { band, id } = useLocalSearchParams<{ band?: string; id: string }>();
   const apiBase = process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:4000";
-  const {
-    data: listing,
-    isPending,
-    isError,
-  } = useQuery({
+  const queryClient = useQueryClient();
+  // Home and Discover already hold the full public listing that opened this
+  // screen. Seeding the detail query from that cache means the hero, price and
+  // owner are on screen immediately; the request only reconciles them.
+  const cachedListing = queryClient
+    .getQueryData<Listing[]>(["public-listings"])
+    ?.find((item) => item.id === id);
+  const { data: listing, isError } = useQuery({
     enabled: typeof id === "string",
+    initialData: cachedListing,
     queryFn: async () => {
       const response = await fetch(
         `${apiBase}${API_ROUTES.LISTINGS.BY_ID(id as string)}`
@@ -61,9 +66,10 @@ export default function ProductScreen() {
       if (!response.ok) {
         throw new Error("Not found");
       }
-      return (await response.json()) as import("@wearly/shared/api/types").Listing;
+      return (await response.json()) as Listing;
     },
     queryKey: ["listing", id],
+    staleTime: 60_000,
   });
   // The band is the one thing the detail endpoint cannot know: it is relative to
   // wherever this renter searched from, so Discover hands it over.
@@ -77,7 +83,7 @@ export default function ProductScreen() {
     return <MissingProduct />;
   }
 
-  if (isPending || !(listing || isError)) {
+  if (!(listing || isError)) {
     return <ProductSkeleton />;
   }
 
@@ -254,7 +260,9 @@ function ProductDetail({ piece }: ProductDetailProps) {
 
           <View className="flex-row flex-wrap gap-2 px-gutter">
             {piece.condition ? (
-              <Badge variant="primary">{CONDITION_LABEL[piece.condition]}</Badge>
+              <Badge variant="primary">
+                {CONDITION_LABEL[piece.condition]}
+              </Badge>
             ) : null}
             <Badge>{`Size ${size}`}</Badge>
             <Badge variant="success">Available now</Badge>
