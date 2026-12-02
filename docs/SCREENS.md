@@ -79,13 +79,11 @@ answers is hostile. The three-dot pager marks the position; the hero photography
 is a remote placeholder pending final assets. The swipe is a custom `PanResponder`
 control with explicit geometry (no runtime measurement — see `DESIGN_SYSTEM.md`
 §10 for why) and swipe-only costs a screen-reader user a tap path, which is
-accepted on this step alone. The honest footer caption sits **above** Skip and
-Next, so choosing Women / Men / Kids can lengthen the sentence without moving
-either button: the caption grows upward into the free space while the controls
-stay anchored to the bottom edge. This supersedes the earlier fixed-slot
-approach, which still moved when the sentence, device width or font scale made
-the caption one line taller. Welcome also re-checks the session and the
-completed flag on mount, so an account holder or a finished device can never
+accepted on this step alone. The honest footer caption sits **below** Skip and
+Next in a reserved two-line slot: choosing Women / Men / Kids can lengthen the
+sentence without moving either button, and the slot stays occupied so the
+footer never reads as a large empty gap. Welcome also re-checks the session and
+the completed flag on mount, so an account holder or a finished device can never
 replay onboarding through a deep link or a stale navigation stack.
 
 **One Home.** The v1 (product-first) and v2 (story-first) variants were removed
