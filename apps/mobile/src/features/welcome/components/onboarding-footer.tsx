@@ -15,6 +15,14 @@ export interface OnboardingFooterProps {
  *
  * Owns no flow logic — it only reports which button was tapped. The state
  * machine stays in the screen.
+ *
+ * Order is load-bearing. The caption sits **above** the buttons because it is
+ * the only child whose height changes: choosing Women / Men / Kids lengthens
+ * the sentence by a line. With the buttons last, that extra line grows the
+ * footer upward into the free space and the buttons stay anchored to the same
+ * bottom edge. Putting the caption underneath (or reserving a guessed fixed
+ * slot) meant the controls still moved whenever the sentence, the device width
+ * or the user's font scale made it one line taller.
  */
 export function OnboardingFooter({
   caption,
@@ -24,19 +32,8 @@ export function OnboardingFooter({
 }: OnboardingFooterProps) {
   return (
     <View className="gap-3">
-      <Button onPress={onSkipPress} size="lg" variant="ghost">
-        Skip this
-      </Button>
-      <Button onPress={onPrimaryPress} size="lg">
-        {primaryLabel}
-      </Button>
       {caption ? (
-        // Reserved two-line slot: the styling question swaps the caption from
-        // "You can browse without an account." to "Styling for Women. …", which
-        // wraps on narrow screens. Without a fixed slot that extra line pushed
-        // Skip and the primary button upward on every selection. The slot is
-        // sized for the longest honest caption, so the buttons never move.
-        <View className="min-h-10 justify-center">
+        <View className="justify-center">
           <Text
             className="text-center"
             numberOfLines={2}
@@ -47,6 +44,12 @@ export function OnboardingFooter({
           </Text>
         </View>
       ) : null}
+      <Button onPress={onSkipPress} size="lg" variant="ghost">
+        Skip this
+      </Button>
+      <Button onPress={onPrimaryPress} size="lg">
+        {primaryLabel}
+      </Button>
     </View>
   );
 }
