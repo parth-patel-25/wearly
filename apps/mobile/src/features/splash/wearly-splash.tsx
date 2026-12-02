@@ -32,8 +32,9 @@ export interface WearlySplashProps {
   /** Fired exactly once when the splash hands over. */
   onComplete: () => void;
   /**
-   * Returning launch: cut the hold short. The brand mark still reveals; the
-   * full ~3.25s performance stays reserved for the first launch.
+   * Returning launch: show the composed mark and hand over quickly instead of
+   * replaying the staged wordmark/tagline performance. The full ~3.25s
+   * timeline stays reserved for the first launch.
    */
   short?: boolean;
 }
@@ -112,7 +113,7 @@ export function WearlySplash({
         className="flex grow items-center justify-center px-gutter"
         onPress={loop ? replay : finish}
       >
-        <WearlyLogoAnimation key={cycle} loop={loop} />
+        <WearlyLogoAnimation key={cycle} loop={loop} short={short} />
       </Pressable>
     </Screen>
   );

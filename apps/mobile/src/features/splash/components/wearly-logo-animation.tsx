@@ -38,13 +38,21 @@ export interface WearlyLogoAnimationProps {
    * the parent replays the performance. Never on in production.
    */
   loop?: boolean;
+  /**
+   * Returning launch: show the composed mark immediately. The staged veil,
+   * flourish, wordmark and tagline timeline is only for a first install.
+   */
+  short?: boolean;
 }
 
 export function WearlyLogoAnimation({
   loop = false,
+  short = false,
 }: WearlyLogoAnimationProps) {
   const reduceMotion = useReducedMotion() === true;
-  const animate = !reduceMotion;
+  // A returning launch skips the timeline entirely; reduced motion keeps the
+  // same composed result without movement.
+  const staged = !(reduceMotion || short);
   const { theme } = useUniwind();
   const { width: screen } = useWindowDimensions();
 
@@ -53,16 +61,25 @@ export function WearlyLogoAnimation({
   const markWidth = Math.min(screen * 0.68, 340);
   const palette = theme === "dark" ? FLOW_MARK_DARK : FLOW_MARK_LIGHT;
 
-  const veil = useSharedValue(0);
+  const veil = useSharedValue(staged ? 0 : 1);
   const travel = useSharedValue(markWidth);
-  const flourish = useSharedValue(animate ? 0 : 1);
-  const settle = useSharedValue(animate ? 0.97 : 1);
-  const wordmark = useSharedValue(animate ? 0 : 1);
-  const tagline = useSharedValue(animate ? 0 : 1);
+  const flourish = useSharedValue(staged ? 0 : 1);
+  const settle = useSharedValue(staged ? 0.97 : 1);
+  const wordmark = useSharedValue(staged ? 0 : 1);
+  const tagline = useSharedValue(staged ? 0 : 1);
   const exit = useSharedValue(1);
 
   useEffect(() => {
-    if (!animate) {
+    if (!staged) {
+      // Boot resolves after the first paint, so a returning launch may begin
+      // with the staged values. Snap everything to the composed frame rather
+      // than leaving a half-revealed mark under the veil.
+      veil.value = 1;
+      flourish.value = 1;
+      settle.value = 1;
+      wordmark.value = 1;
+      tagline.value = 1;
+      exit.value = 1;
       return;
     }
     const curve = Easing.bezier(...EASE);
@@ -93,7 +110,7 @@ export function WearlyLogoAnimation({
           t.holdUntil,
           withTiming(0, { duration: t.exitDuration, easing: curve })
         );
-  }, [animate, exit, flourish, loop, settle, tagline, veil, wordmark]);
+  }, [exit, flourish, loop, settle, staged, tagline, veil, wordmark]);
 
   const veilStyle = useAnimatedStyle(() => ({
     transform: [{ translateX: veil.value * travel.value }],
@@ -140,7 +157,7 @@ export function WearlyLogoAnimation({
           >
             <FlowMarkFlourishSvg palette={palette} width={markWidth} />
           </Animated.View>
-          {animate ? (
+          {staged ? (
             <Animated.View
               className="absolute inset-0 bg-background"
               pointerEvents="none"
