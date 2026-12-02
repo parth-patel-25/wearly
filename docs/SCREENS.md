@@ -184,9 +184,10 @@ never a local mock of a notification the API did not send.
   Reverse-chronological delivered notifications, unread dot + count badge,
   relative time, empty state ("Nothing yet — rental updates will land here."),
   tap deep-links to the referenced booking/product, mark read on open,
-  "Mark all read". Rows never show an event the API did not record. Rows are
-  `px-3` cards and the list reserves the bottom safe area, so the last update
-  clears the home indicator instead of hiding behind it.
+  "Mark all read". Rows never show an event the API did not record. The inbox
+  is a FlashList: rows are `px-2` cards, and a footer spacer of
+  `inset.bottom + 16` guarantees the last card can scroll clear of the home
+  indicator/gesture bar instead of ending underneath it.
 - [ ] 36 Notification settings — `/settings/notifications`, from Profile.
   Switches use the design system's animated `Switch` (fill + thumb on the UI
   thread), not the platform control.

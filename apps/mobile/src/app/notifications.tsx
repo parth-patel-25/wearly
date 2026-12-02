@@ -21,6 +21,7 @@ import { Text } from "@wearly/ui-native/text";
 import { useRouter } from "expo-router";
 import { useCallback } from "react";
 import { View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 /**
  * Notifications — the Home bell's destination.
@@ -77,6 +78,7 @@ function emptyStateFor(
 
 export default function NotificationsScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const { state } = useSession();
   const { data, error, isPending, refetch, isRefetching } = useNotifications();
   const markRead = useMarkNotificationRead();
@@ -152,12 +154,14 @@ export default function NotificationsScreen() {
 
       {state.isAuthenticated ? (
         <AppList
-          // `px-3` keeps the cards close to the screen edge while still
-          // reading as cards; `pb-safe-offset-4` clears the gesture bar so the
-          // last row is never half-hidden behind the home indicator.
-          className="flex-1 px-3 pt-4 pb-safe-offset-4"
+          // `px-2` (8px) keeps the cards close to the screen edge without
+          // feeling cramped. The footer spacer below is the gesture-bar
+          // clearance: padding on the list root can be clipped by FlashList's
+          // recycled cells, so the last card needs real content after it.
+          className="flex-1 px-2 pt-4"
           data={items}
           emptyState={emptyStateFor(isPending, error, refetch)}
+          footer={<View style={{ height: insets.bottom + 16 }} />}
           keyExtractor={(item) => item.id}
           onRefresh={() => refetch()}
           refreshing={isRefetching}
