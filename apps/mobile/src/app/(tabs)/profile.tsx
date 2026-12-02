@@ -7,6 +7,7 @@ import { EditPhotoSheet } from "@features/profile/components/edit-photo-sheet";
 import { ProfileFooter } from "@features/profile/components/profile-footer";
 import { ProfileHeader } from "@features/profile/components/profile-header";
 import { ProfilePhotoViewer } from "@features/profile/components/profile-photo-viewer";
+import { SavedGridSkeleton } from "@features/profile/components/saved-grid-skeleton";
 import { useSignOut } from "@features/profile/hooks/use-sign-out";
 import { useCatalogueGrid } from "@shared/hooks/use-catalogue-grid";
 import { EmptyState } from "@wearly/ui-native/display";
@@ -43,18 +44,22 @@ export default function ProfileScreen() {
   const hasPhoto = typeof state.image === "string" && state.image.length > 0;
 
   const saved = useSavedListings();
-  const { favourites, items, onFavourite } = useCatalogueGrid(saved);
+  const { favourites, items, onFavourite } = useCatalogueGrid(saved.items);
 
   return (
     <View className="flex-1 bg-background">
       <ProductGrid
         className="flex-1 px-3"
         emptyState={
-          <EmptyState
-            body="Tap the heart on any piece and it will wait for you here."
-            icon="heart"
-            title="Nothing saved yet"
-          />
+          saved.isPending ? (
+            <SavedGridSkeleton />
+          ) : (
+            <EmptyState
+              body="Tap the heart on any piece and it will wait for you here."
+              icon="heart"
+              title="Nothing saved yet"
+            />
+          )
         }
         favourites={favourites}
         footer={
