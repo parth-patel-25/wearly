@@ -104,7 +104,9 @@ disclaimer ends 16px above the tab bar (2026-10-06). The pinned search is a
 real field (2026-12-01): tapping opens the keyboard on Home, submitting hands
 the query to Discover. The filter action opens Discover's own `FilterSheet`
 on Home; its result button hands the chosen filters to Discover instead of
-navigating on the icon tap.
+navigating on the icon tap. Discover itself ends on its grid: the saved-count
+footer is gone, and the last row carries a 16px closing gap (`pb-4`) — the
+same distance Home's sheet keeps above the tab bar.
 
 **The `List` tab replaced the centre `+`.** Listing used to be a fixed 48px filled
 circle wedged between Discover and Rentals — a button, not a destination, and the

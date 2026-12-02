@@ -27,8 +27,8 @@ export interface ProductGridProps {
   className?: string;
   emptyState: ReactElement;
   favourites: ReadonlySet<string>;
-  /** Rendered below the grid rows. Defaults to a small bottom spacer. */
-  footer?: ReactElement;
+  /** Rendered below the grid rows. Omit when the grid ends the screen. */
+  footer?: ReactElement | null;
   header?: ReactElement;
   items: readonly ProductGridItem[];
   onFavourite: (id: string) => void;
@@ -45,23 +45,34 @@ export function ProductGrid({
   onFavourite,
   onOpen,
 }: ProductGridProps) {
-  const renderItem: ListRenderItem<ProductGridItem> = ({ index, item }) => (
-    <View className={index % 2 === 0 ? "w-full pr-2 pb-6" : "w-full pb-6 pl-2"}>
-      <ProductCard
-        {...item}
-        isFavourite={favourites.has(item.id)}
-        onFavourite={() => onFavourite(item.id)}
-        onPress={(frame) => onOpen(item.id, frame)}
-      />
-    </View>
-  );
+  // The bottom row carries the screen's closing gap, not another row's 24px
+  // rhythm: 16px matches Home's sheet, so a grid that ends the screen does not
+  // leave a wider void above the tab bar than Home does.
+  const lastRowStart = Math.max(items.length - (items.length % 2 || 2), 0);
+  const renderItem: ListRenderItem<ProductGridItem> = ({ index, item }) => {
+    const bottom = index >= lastRowStart ? "pb-4" : "pb-6";
+    return (
+      <View
+        className={
+          index % 2 === 0 ? `w-full pr-2 ${bottom}` : `w-full pl-2 ${bottom}`
+        }
+      >
+        <ProductCard
+          {...item}
+          isFavourite={favourites.has(item.id)}
+          onFavourite={() => onFavourite(item.id)}
+          onPress={(frame) => onOpen(item.id, frame)}
+        />
+      </View>
+    );
+  };
 
   return (
     <AppList
       className={className}
       data={items}
       emptyState={emptyState}
-      footer={footer ?? <View className="h-10" />}
+      footer={footer}
       header={header}
       keyExtractor={(item) => item.id}
       numColumns={2}

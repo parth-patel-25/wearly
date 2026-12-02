@@ -1,4 +1,3 @@
-import { useSession } from "@core/providers/session-provider";
 import { ROUTES } from "@core/routing/routes";
 import { AppliedFilters } from "@features/discover/components/applied-filters";
 import {
@@ -9,7 +8,6 @@ import {
 import { FilterSheet } from "@features/discover/components/filter-sheet";
 import { useDiscoverListings } from "@features/discover/hooks/use-discover-listings";
 import { useNearbyLocation } from "@features/discover/hooks/use-nearby-location";
-import { useFavourites } from "@features/favourites/hooks/use-favourites";
 import { CATEGORIES } from "@shared/data/catalogue";
 import type { Filters } from "@shared/data/filters";
 import {
@@ -38,7 +36,6 @@ import { Pressable, View } from "react-native";
  */
 export default function DiscoverScreen() {
   const router = useRouter();
-  const { state } = useSession();
   const {
     filters: encodedFilters,
     filtersAt,
@@ -79,7 +76,6 @@ export default function DiscoverScreen() {
     filters,
     nearby.coords
   );
-  const { ids: savedIds } = useFavourites();
 
   const pieces = useMemo(
     () =>
@@ -183,14 +179,6 @@ export default function DiscoverScreen() {
         open={sheetOpen}
         resultCount={data?.total ?? 0}
       />
-
-      {savedIds.length > 0 ? (
-        <View className="px-4 pb-8">
-          <Text tone="muted-foreground" variant="caption">
-            {`${savedIds.length} saved ${savedIds.length === 1 ? "piece" : "pieces"}. Saved ${state.isAuthenticated ? "to your account" : "on this device"}.`}
-          </Text>
-        </View>
-      ) : null}
     </View>
   );
 }
