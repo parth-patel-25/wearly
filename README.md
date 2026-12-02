@@ -32,6 +32,7 @@ packages/
   ui-native/     shared native providers and layout primitives
   tsconfig/      base TypeScript configs
 docs/
+  DEVELOPMENT.md      install, env, dev servers and local troubleshooting
   DESIGN_SYSTEM.md    the design system: philosophy, tokens, rules, do/don't
   NOTIFICATIONS_ARCHITECTURE.md   notification layers, tables, events, delivery
   NOTIFICATIONS_PLAN.md           phased build checklist + live status
@@ -57,6 +58,9 @@ The build order and current status are in
 See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for the Vercel + Supabase + EAS runbook.
 
 ## Getting started
+
+The full install, environment and dev-server walkthrough is in
+[`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md). The short version:
 
 ```bash
 bun install
