@@ -21,9 +21,10 @@ Proves the design language and the hero-expansion interaction end to end.
   Welcome lands on Home; only a first-run guest sees Welcome. The full
   ~3s performance plays on **every** launch — the brand moment is identical
   on the first and the hundredth open, and only the destination differs.
-  The composed mark is held through the handover and the route transition
-  performs the fade, so the app never shows an empty background after the
-  logo settles. Only a first-run guest waits for the session cookie, with a
+  The composed mark is held through the handover: the tab shell arrives with
+  the native slide — Home in from the right as the splash moves out to the
+  left — so the app never shows an empty background after the logo settles.
+  Only a first-run guest waits for the session cookie, with a
   5s timeout that falls back to Home rather than stranding anyone.
 - [x] 02 Home — magazine marketplace at `/(tabs)` (single Home; v1/v2 variants removed 2026-10-05). First paint shows a hero/rail/grid skeleton while the catalogue loads, so a cold API never reads as an empty marketplace.
 - [x] 03 Search — in Discover

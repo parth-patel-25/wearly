@@ -77,7 +77,9 @@ export default function RootLayout() {
                         <Stack
                           screenOptions={{
                             // The hero expansion is the transition. A slide underneath it
-                            // would fight it, so screen changes are a quiet fade.
+                            // would fight it, so screen changes are a quiet fade. The
+                            // tab shell is the exception: it is a destination, not an
+                            // overlay, so it arrives with the standard native slide.
                             animation: "fade",
                             contentStyle: { backgroundColor: background },
                           }}
@@ -99,7 +101,16 @@ export default function RootLayout() {
                           />
                           <Stack.Screen
                             name="(tabs)"
-                            options={{ headerShown: false }}
+                            options={{
+                              // Splash → Home: `ios_from_right` pushes Home in
+                              // from the right while the splash slides out to
+                              // the left, on the native driver (on iOS this is
+                              // the system push). `push` makes a replace use the
+                              // push direction instead of the default pop.
+                              animation: "ios_from_right",
+                              animationTypeForReplace: "push",
+                              headerShown: false,
+                            }}
                           />
                           <Stack.Screen
                             name="list/photos"

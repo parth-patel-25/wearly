@@ -387,7 +387,10 @@ and the composed mark fades in over ~500ms. The wipe itself is a
 background-toned veil translating off the mark (transform + opacity only, UI
 thread), so the approved SVG geometry is revealed, never distorted.
 `WearlySplash` takes a dev-only `loop` prop that holds the splash and
-replays the performance for review — never on in production.
+replays the performance for review — never on in production. The handover is
+the tab shell's native `slide_from_right` transition: the splash moves out to
+the left, Home in from the right, with the composed mark still on screen (no
+fade-to-empty first).
 
 ---
 
