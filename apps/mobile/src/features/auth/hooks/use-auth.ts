@@ -3,6 +3,7 @@ import type {
   LoginInput,
   SignUpInput,
 } from "@features/auth/validations/auth.schema";
+import { markOnboardingComplete } from "@features/welcome/lib/onboarding-storage";
 import { useToast } from "@wearly/ui-native/toast";
 import { useRouter } from "expo-router";
 import { useState } from "react";
@@ -35,7 +36,9 @@ export function useAuth() {
   const toast = useToast();
   const { refreshSession } = useSession();
   const { promptGoogleSignIn } = useGoogleSignIn();
-  const [socialLoading, setSocialLoading] = useState<SocialProvider | null>(null);
+  const [socialLoading, setSocialLoading] = useState<SocialProvider | null>(
+    null
+  );
 
   const signIn = async (
     values: Pick<LoginInput, "email" | "password" | "rememberMe">,
@@ -61,6 +64,10 @@ export function useAuth() {
     // Hydrate the shared session store before navigating so the destination
     // does not flash guest state while /get-session is still in flight.
     await refreshSession();
+    // An account holder never needs Welcome again. Writing the flag here, not
+    // only in the splash, closes the race where a slow boot hands the user to
+    // Welcome just as the session becomes authenticated.
+    await markOnboardingComplete().catch(() => undefined);
     const name = data?.user.name;
     toast.show(name ? `${greeting}, ${name}` : greeting, "success");
     // dismissAll pops the whole auth stack (sign-in + auth) back to the tabs.
@@ -109,6 +116,7 @@ export function useAuth() {
       // Hydrate the shared session store before navigating so the destination
       // does not flash guest state while /get-session is still in flight.
       await refreshSession();
+      await markOnboardingComplete().catch(() => undefined);
       toast.show("Welcome to Wearly", "success");
       // dismissAll pops the whole auth stack (sign-in + auth) back to the tabs.
       router.dismissAll();
@@ -117,5 +125,5 @@ export function useAuth() {
     }
   };
 
-  return { signIn, signUp, socialSignIn, socialLoading };
+  return { signIn, signUp, socialLoading, socialSignIn };
 }

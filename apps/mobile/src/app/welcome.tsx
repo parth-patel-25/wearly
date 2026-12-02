@@ -2,11 +2,18 @@ import { useSession } from "@core/providers/session-provider";
 import { ROUTES } from "@core/routing/routes";
 import { OnboardingHero } from "@features/welcome/components/onboarding-hero";
 import { OnboardingQuestion } from "@features/welcome/components/onboarding-question";
-import type { OptionIconName } from "@features/welcome/components/option-card";
-import { markOnboardingComplete } from "@features/welcome/lib/onboarding-storage";
+import {
+  STYLING_FOR_ICONS,
+  WEARS_ICONS,
+} from "@features/welcome/lib/onboarding-icons";
+import {
+  markOnboardingComplete,
+  readOnboardingRecord,
+} from "@features/welcome/lib/onboarding-storage";
+import { STYLING_FOR, WEARS } from "@shared/constants/style-options";
 import { Screen } from "@wearly/ui-native/screen";
 import { useRouter } from "expo-router";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { View } from "react-native";
 
 /**
@@ -39,33 +46,6 @@ import { View } from "react-native";
  * social proof the product spec forbids.
  */
 
-const STYLING_FOR = ["Women", "Men", "Kids", "Everyone"] as const;
-const WEARS = [
-  "Casual",
-  "Traditional",
-  "Party",
-  "Formal",
-  "Streetwear",
-  "Minimal",
-] as const;
-
-const STYLING_FOR_ICONS: Record<(typeof STYLING_FOR)[number], OptionIconName> =
-  {
-    Everyone: { family: "material-community", name: "account-group" },
-    Kids: { family: "fontawesome6", name: "child-reaching" },
-    Men: { family: "material-community", name: "face-man" },
-    Women: { family: "material-community", name: "face-woman" },
-  };
-
-const WEARS_ICONS: Record<(typeof WEARS)[number], OptionIconName> = {
-  Casual: { family: "material-community", name: "tshirt-crew" },
-  Formal: { family: "material-community", name: "tie" },
-  Minimal: { family: "material-community", name: "hanger" },
-  Party: { family: "material-community", name: "party-popper" },
-  Streetwear: { family: "material-community", name: "shoe-sneaker" },
-  Traditional: { family: "material-community", name: "flower-outline" },
-};
-
 type Step = "intro" | "stylingFor" | "wears";
 
 type QuestionStep = Exclude<Step, "intro">;
@@ -95,6 +75,35 @@ export default function WelcomeScreen() {
    * themselves, so the screen is never in a state where nothing is selected.
    */
   const selected = state[field] ?? DEFAULT_ANSWER[field];
+
+  /**
+   * Welcome is never a destination for an account holder or a device that
+   * already finished (or skipped) it. The splash normally makes this decision,
+   * but a deep link, a restored navigation stack or a session that resolves
+   * after the splash handover must not replay onboarding. This guard is the
+   * last line of defence and lives with the screen, so the rule holds no matter
+   * how Welcome was reached.
+   */
+  useEffect(() => {
+    if (state.sessionStatus === "authenticated") {
+      markOnboardingComplete().catch(() => undefined);
+      router.replace(ROUTES.home);
+      return;
+    }
+
+    let active = true;
+    readOnboardingRecord()
+      .then((record) => {
+        if (active && record.completed) {
+          router.replace(ROUTES.home);
+        }
+      })
+      .catch(() => undefined);
+
+    return () => {
+      active = false;
+    };
+  }, [router, state.sessionStatus]);
 
   /** Records the answer and nothing else. Advancing is a separate, later tap. */
   const pick = (style: string) => {

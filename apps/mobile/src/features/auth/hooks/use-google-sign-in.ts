@@ -7,6 +7,7 @@ import { useToast } from "@wearly/ui-native/toast";
 import { useRouter } from "expo-router";
 import { Platform } from "react-native";
 import { useSession } from "@/core/providers/session-provider";
+import { markOnboardingComplete } from "@/features/welcome/lib/onboarding-storage";
 import { authClient } from "@/lib/auth-client";
 import { createLogger } from "@/shared/lib/logger";
 
@@ -109,6 +110,7 @@ export function useGoogleSignIn() {
       // the shared session store is hydrated, so the destination screen never
       // flashes the guest state before flipping to authenticated.
       await refreshSession();
+      await markOnboardingComplete().catch(() => undefined);
       toast.show("Welcome to Wearly", "success");
       // dismissAll pops the whole auth stack (sign-in + auth) back to the
       // tabs. router.back() only pops one screen, which stranded the user on
