@@ -100,7 +100,7 @@ export function WearlySplash({ loop = false, onComplete }: WearlySplashProps) {
         className="flex grow items-center justify-center px-gutter"
         onPress={loop ? replay : finish}
       >
-        <WearlyLogoAnimation key={cycle} loop={loop} />
+        <WearlyLogoAnimation key={cycle} />
       </Pressable>
     </Screen>
   );

@@ -98,6 +98,16 @@ export default function SplashScreen() {
       return;
     }
 
+    // A device that already finished (or deliberately skipped) Welcome needs
+    // nothing else: its destination is Home whatever the session says. This is
+    // the common reopen, so it must not wait on a cold `/get-session` after the
+    // brand moment has ended — that wait is what used to leave the empty
+    // background on screen after the logo settled.
+    if (boot.onboarded) {
+      setTarget(ROUTES.home);
+      return;
+    }
+
     const sessionStillReading =
       state.sessionStatus === "pending" && !sessionWaitOver;
     if (sessionStillReading) {
@@ -114,8 +124,7 @@ export default function SplashScreen() {
 
     // Pending after the timeout counts as "unknown", which Home can serve
     // safely; Welcome is only for a device with no account and no onboarding.
-    const skipWelcome =
-      boot.onboarded || sessionWaitOver || state.sessionStatus === "pending";
+    const skipWelcome = sessionWaitOver || state.sessionStatus === "pending";
     setTarget(skipWelcome ? ROUTES.home : ROUTES.welcome);
   }, [
     animationDone,

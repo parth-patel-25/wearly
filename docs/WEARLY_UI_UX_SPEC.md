@@ -174,7 +174,9 @@ screen changes as the circle starts moving, not after it lands.
    `w` + two leaves, exact geometry and brand pinks) is unveiled left→right
    as if soft fabric is flowing into the mark — never a generic fade, bounce
    or spinner — then the `wearly` wordmark and `WEAR / RENT / REPEAT` tagline
-   arrive quietly beneath it (~1.8s total, calm crossfade into the app). In
+   arrive quietly beneath it (~3s total, then a calm crossfade into the app).
+   The composed mark is held through the handover, so the app never sits on a
+   blank background between the logo and the first screen. In
    the spirit of a warm emotional brand introduction, but with its own
    identity and assets. It must feel like *"Welcome to Wearly"*, not *"Please
    create an account"*.

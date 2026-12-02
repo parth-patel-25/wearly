@@ -15,14 +15,16 @@ Proves the design language and the hero-expansion interaction end to end.
   leaves, geometry untouched) wipes in left→right under a background-toned
   veil, the vivid flourish settles last, then the `wearly` wordmark and the
   `WEAR / RENT / REPEAT` tagline (Satoshi — the SVG carries the mark only)
-  fade/rise in. ~3.3s total, UI-thread only, reduced-motion collapses to a
+  fade/rise in. ~3s total, UI-thread only, reduced-motion collapses to a
   short fade, dark variant re-tones the gradients without touching geometry.
   Boot routing is authoritative: a live session or a device that finished
   Welcome lands on Home; only a first-run guest sees Welcome. The full
-  ~3.3s performance plays on **every** launch — the brand moment is identical
+  ~3s performance plays on **every** launch — the brand moment is identical
   on the first and the hundredth open, and only the destination differs.
-  The splash waits for the session cookie, with a 5s timeout that falls back
-  to Home rather than stranding anyone.
+  The composed mark is held through the handover and the route transition
+  performs the fade, so the app never shows an empty background after the
+  logo settles. Only a first-run guest waits for the session cookie, with a
+  5s timeout that falls back to Home rather than stranding anyone.
 - [x] 02 Home — magazine marketplace at `/(tabs)` (single Home; v1/v2 variants removed 2026-10-05). First paint shows a hero/rail/grid skeleton while the catalogue loads, so a cold API never reads as an empty marketplace.
 - [x] 03 Search — in Discover
 - [x] 04 Categories — in Discover (chip rail)

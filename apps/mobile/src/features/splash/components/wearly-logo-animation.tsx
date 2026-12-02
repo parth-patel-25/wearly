@@ -32,17 +32,7 @@ import { FlowMarkBaseSvg, FlowMarkFlourishSvg } from "./wearly-flow-mark";
 
 const EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
-export interface WearlyLogoAnimationProps {
-  /**
-   * Preview mode: skip the exit fade so the composed mark stays put while
-   * the parent replays the performance. Never on in production.
-   */
-  loop?: boolean;
-}
-
-export function WearlyLogoAnimation({
-  loop = false,
-}: WearlyLogoAnimationProps) {
+export function WearlyLogoAnimation() {
   const reduceMotion = useReducedMotion() === true;
   const animate = !reduceMotion;
   const { theme } = useUniwind();
@@ -59,7 +49,6 @@ export function WearlyLogoAnimation({
   const settle = useSharedValue(animate ? 0.97 : 1);
   const wordmark = useSharedValue(animate ? 0 : 1);
   const tagline = useSharedValue(animate ? 0 : 1);
-  const exit = useSharedValue(1);
 
   useEffect(() => {
     if (!animate) {
@@ -87,13 +76,7 @@ export function WearlyLogoAnimation({
       t.taglineDelay,
       withTiming(1, { duration: t.taglineDuration, easing: curve })
     );
-    exit.value = loop
-      ? 1
-      : withDelay(
-          t.holdUntil,
-          withTiming(0, { duration: t.exitDuration, easing: curve })
-        );
-  }, [animate, exit, flourish, loop, settle, tagline, veil, wordmark]);
+  }, [animate, flourish, settle, tagline, veil, wordmark]);
 
   const veilStyle = useAnimatedStyle(() => ({
     transform: [{ translateX: veil.value * travel.value }],
@@ -117,14 +100,12 @@ export function WearlyLogoAnimation({
     opacity: tagline.value,
     transform: [{ translateY: interpolate(tagline.value, [0, 1], [3, 0]) }],
   }));
-  const exitStyle = useAnimatedStyle(() => ({ opacity: exit.value }));
 
   return (
     <Animated.View
       accessibilityLabel="Wearly logo"
       accessibilityRole="image"
       className="items-center gap-8"
-      style={exitStyle}
     >
       <Animated.View style={settleStyle}>
         <View
