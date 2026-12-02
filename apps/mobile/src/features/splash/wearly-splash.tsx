@@ -16,11 +16,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Pressable } from "react-native";
 
 import { WearlyLogoAnimation } from "./components/wearly-logo-animation";
-import {
-  SPLASH_REDUCED_MS,
-  SPLASH_RETURNING_MS,
-  SPLASH_TOTAL_MS,
-} from "./splash-timing";
+import { SPLASH_REDUCED_MS, SPLASH_TOTAL_MS } from "./splash-timing";
 
 export interface WearlySplashProps {
   /**
@@ -31,27 +27,18 @@ export interface WearlySplashProps {
   loop?: boolean;
   /** Fired exactly once when the splash hands over. */
   onComplete: () => void;
-  /**
-   * Returning launch: show the composed mark and hand over quickly instead of
-   * replaying the staged wordmark/tagline performance. The full ~3.25s
-   * timeline stays reserved for the first launch.
-   */
-  short?: boolean;
 }
 
-/** Pick the shortest honest handover for this launch. */
-function splashDuration(short: boolean, animate: boolean): number {
-  if (short) {
-    return SPLASH_RETURNING_MS;
-  }
+/**
+ * The handover is always the full performance. A returning launch differs
+ * only in where it lands, never in what it shows: the brand moment is the
+ * same on the first and the hundredth open.
+ */
+function splashDuration(animate: boolean): number {
   return animate ? SPLASH_TOTAL_MS : SPLASH_REDUCED_MS;
 }
 
-export function WearlySplash({
-  loop = false,
-  onComplete,
-  short = false,
-}: WearlySplashProps) {
+export function WearlySplash({ loop = false, onComplete }: WearlySplashProps) {
   const animate = useEnterAnimation();
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [cycle, setCycle] = useState(0);
@@ -73,13 +60,13 @@ export function WearlySplash({
     if (loop) {
       return;
     }
-    timer.current = setTimeout(finish, splashDuration(short, Boolean(animate)));
+    timer.current = setTimeout(finish, splashDuration(Boolean(animate)));
     return () => {
       if (timer.current !== null) {
         clearTimeout(timer.current);
       }
     };
-  }, [animate, finish, loop, short]);
+  }, [animate, finish, loop]);
 
   // Preview loop: remount the animation every performance so it replays from
   // a clean state. Remounting (not resetting shared values) is what keeps the
@@ -113,7 +100,7 @@ export function WearlySplash({
         className="flex grow items-center justify-center px-gutter"
         onPress={loop ? replay : finish}
       >
-        <WearlyLogoAnimation key={cycle} loop={loop} short={short} />
+        <WearlyLogoAnimation key={cycle} loop={loop} />
       </Pressable>
     </Screen>
   );

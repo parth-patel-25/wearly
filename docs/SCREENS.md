@@ -19,9 +19,8 @@ Proves the design language and the hero-expansion interaction end to end.
   short fade, dark variant re-tones the gradients without touching geometry.
   Boot routing is authoritative: a live session or a device that finished
   Welcome lands on Home; only a first-run guest sees Welcome. The full
-  performance plays once per install — later launches show the composed mark
-  immediately and hand over in ~0.5s instead of replaying the staged
-  wordmark/tagline timeline.
+  ~3.3s performance plays on **every** launch — the brand moment is identical
+  on the first and the hundredth open, and only the destination differs.
   The splash waits for the session cookie, with a 5s timeout that falls back
   to Home rather than stranding anyone.
 - [x] 02 Home — magazine marketplace at `/(tabs)` (single Home; v1/v2 variants removed 2026-10-05). First paint shows a hero/rail/grid skeleton while the catalogue loads, so a cold API never reads as an empty marketplace.

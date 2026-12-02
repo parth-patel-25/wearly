@@ -37,12 +37,7 @@ export const SPLASH_TIMING = {
 export const SPLASH_TOTAL_MS = 3250;
 
 /**
- * Returning launch: the composed mark appears at once and hands over before
- * the staged wordmark/tagline timeline starts, so a reopen never waits on text
- * the person has already seen.
+ * Reduced-motion path: background, composed mark fade, wordmark, home.
  */
-export const SPLASH_RETURNING_MS = 500;
-
-/** Reduced-motion path: background, composed mark fade, wordmark, home. */
 export const SPLASH_REDUCED_MS = 500;
 export const SPLASH_REDUCED_FADE_MS = 400;

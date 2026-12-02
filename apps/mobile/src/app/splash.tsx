@@ -3,8 +3,7 @@ import { ROUTES } from "@core/routing/routes";
 import { WearlySplash } from "@features/splash/wearly-splash";
 import {
   markOnboardingComplete,
-  type OnboardingRecord,
-  registerLaunch,
+  readOnboardingRecord,
 } from "@features/welcome/lib/onboarding-storage";
 import { publicListingsQuery } from "@shared/hooks/use-public-listings";
 import { useQueryClient } from "@tanstack/react-query";
@@ -15,9 +14,10 @@ import { useCallback, useEffect, useState } from "react";
 /**
  * Boot brand moment.
  *
- * Plays the full performance on a brand-new install, then routes onwards. For
- * a returning install it is a short handover. The destination is decided from
- * two facts, never guessed:
+ * Plays the full performance on every launch, then routes onwards. The brand
+ * moment is identical whether this is a first install or the hundredth open;
+ * only the destination differs. The destination is decided from two facts,
+ * never guessed:
  *
  * - a live Better Auth session → Home (an account never needs onboarding)
  * - a device that finished (or deliberately skipped) Welcome → Home
@@ -37,7 +37,7 @@ const SESSION_WAIT_MS = 5000;
 
 type BootState =
   | { status: "reading" }
-  | { onboarded: boolean; returning: boolean; status: "ready" };
+  | { onboarded: boolean; status: "ready" };
 
 export default function SplashScreen() {
   const router = useRouter();
@@ -62,14 +62,13 @@ export default function SplashScreen() {
   useEffect(() => {
     let active = true;
 
-    registerLaunch()
-      .then((record: OnboardingRecord) => {
+    readOnboardingRecord()
+      .then((record) => {
         if (!active) {
           return;
         }
         setBoot({
           onboarded: record.completed,
-          returning: record.launches > 0,
           status: "ready",
         });
       })
@@ -77,7 +76,6 @@ export default function SplashScreen() {
         if (active) {
           setBoot({
             onboarded: true,
-            returning: true,
             status: "ready",
           });
         }
@@ -136,10 +134,5 @@ export default function SplashScreen() {
     }
   }, [router, target]);
 
-  return (
-    <WearlySplash
-      onComplete={handOver}
-      short={boot.status === "ready" && boot.returning}
-    />
-  );
+  return <WearlySplash onComplete={handOver} />;
 }
