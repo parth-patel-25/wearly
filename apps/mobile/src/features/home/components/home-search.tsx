@@ -37,7 +37,7 @@ export function HomeSearch({
           accessibilityHint="Search the catalogue on Discover"
           onChange={onChange}
           onSubmit={onSubmit}
-          placeholder="Search dresses, looks, jackets…"
+          placeholder="Search dresses, looks…"
           value={value}
         />
       </View>

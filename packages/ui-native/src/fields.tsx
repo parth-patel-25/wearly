@@ -110,6 +110,22 @@ export interface SearchFieldProps
   value: string;
 }
 
+/**
+ * One-line hint, kept short on purpose.
+ *
+ * Android lays the `hint` out before the line clamp applies, and RN never calls
+ * `setSingleLine` for the `multiline={false}` case — it only sets `setLines(1)`.
+ * A placeholder wider than the field therefore wraps and the clipped second
+ * line bleeds out under the pill instead of ellipsizing. Keep placeholders to
+ * roughly a dozen words; there is no `ellipsizeMode` rescue for a TextInput on
+ * Android.
+ *
+ * The input stretches to the pill (`self-stretch`) with no vertical padding and
+ * is centred by `textAlignVertical`, because Android's EditText padding leaves
+ * the text sitting visibly high inside a fixed-height row. `py-0` without the
+ * stretch would shrink the field's tappable box to the single text line, so the
+ * two utilities belong together.
+ */
 export function SearchField({
   onChange,
   onSubmit,
@@ -121,13 +137,14 @@ export function SearchField({
       <Icon name="search" size="sm" tone="muted-foreground" />
       <TextInput
         accessibilityLabel="Search clothing"
-        className="flex-1 text-foreground text-native-body-md"
+        className="flex-1 self-stretch py-0 text-foreground text-native-body-md"
         onChangeText={onChange}
         onSubmitEditing={onSubmit}
         placeholder="Try “linen dress”"
         placeholderTextColorClassName="accent-muted-foreground"
         returnKeyType="search"
         selectionColorClassName="accent-primary"
+        textAlignVertical="center"
         value={value}
         {...rest}
       />
