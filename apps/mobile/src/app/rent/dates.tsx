@@ -164,6 +164,9 @@ function DatesBody({ piece }: DatesBodyProps) {
         <Calendar
           blocked={piece.unavailable}
           minDate={TODAY}
+          onBlockedPress={() =>
+            toast.show("This date is already booked", "error")
+          }
           onChange={(next: CalendarRange) => {
             setError(null);
             set({ end: next.end, start: next.start });

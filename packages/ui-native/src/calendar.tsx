@@ -13,8 +13,10 @@ import { Text } from "./text";
  * to do well: make the selected range obvious, make unavailable dates
  * unmistakable, and make the resulting duration and price unmissable.
  *
- * Unavailable days are struck through *and* marked with `accessibilityState`, so
- * they are not distinguished by colour alone.
+ * Unavailable days are grayed out and struck through, so they are not
+ * distinguished by colour alone. A blocked day is still tappable: it never
+ * changes the range and instead calls `onBlockedPress`, letting the host screen
+ * explain why the day is unavailable. Past days stay disabled.
  */
 
 /** Monday-first. The key is the full name; only the initial is shown. */
@@ -38,6 +40,12 @@ export interface CalendarProps {
   blocked?: readonly string[];
   /** Minimum selectable day, ISO. Everything before it is disabled. */
   minDate?: string;
+  /**
+   * Called when a blocked day is tapped. The range is not changed, so the host
+   * can explain the conflict (for example with an error toast) or toggle it
+   * back open on an owner's availability screen.
+   */
+  onBlockedPress?: (key: string) => void;
   onChange: (range: CalendarRange) => void;
   range: CalendarRange;
 }
@@ -70,6 +78,7 @@ function buildGrid(month: Date): (string | null)[] {
 export function Calendar({
   blocked = [],
   minDate,
+  onBlockedPress,
   onChange,
   range,
 }: CalendarProps) {
@@ -91,6 +100,10 @@ export function Calendar({
 
   const pick = useCallback(
     (key: string) => {
+      if (blockedSet.has(key)) {
+        onBlockedPress?.(key);
+        return;
+      }
       // A tap after a complete range starts a new one; a tap after only a start
       // completes the range. That is what people expect from a range picker and
       // it removes the "tap start again to reset" dance.
@@ -100,7 +113,7 @@ export function Calendar({
           : { end: null, start: key }
       );
     },
-    [onChange, range.end, range.start]
+    [blockedSet, onBlockedPress, onChange, range.end, range.start]
   );
 
   return (

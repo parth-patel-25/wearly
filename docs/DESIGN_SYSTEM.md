@@ -1078,6 +1078,7 @@ Never introduce a second styling system, and never add a component library.
 
 | Date | Change |
 | --- | --- |
+| 2026-12-15 | `Calendar` blocked/booked days are visually grayed out with a `bg-muted` disc and struck-through `muted-foreground` label instead of the normal `bg-accent` disc. They remain tappable and never change the range: `Calendar` gains `onBlockedPress`, which the rent dates screen wires to an error toast ("This date is already booked") and the listing availability screen uses to unblock a day. Past days stay disabled. |
 | 2026-12-03 | `SearchField` input now fills the pill (`self-stretch`) with `py-0` and `textAlignVertical="center"`: Android's `EditText` padding left the text ~1dp high and `items-center` could not correct it. The stretch keeps the whole pill tappable after the padding reset. §10. |
 | 2026-12-03 | Home search placeholder shortened to "Search dresses, looks…". Android lays a `TextInput` `hint` out before the line clamp applies and RN only calls `setLines(1)` for `multiline={false}`, so the previous longer copy wrapped and its clipped second line bled out under the pill instead of ellipsizing. `SearchField` now documents the one-line placeholder limit. §10. |
 | 2026-12-01 | `Avatar` photo now loads inside its own `Skeleton` block and stops pulsing (`pulse={false}`) on load, so a slow connection reads as "loading" instead of a flat accent disc; `Skeleton` gains the `pulse` escape hatch. The Profile identity row and Home header hold their shape with avatar/name skeletons while the session is still being read. |

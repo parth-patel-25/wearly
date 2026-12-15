@@ -450,7 +450,12 @@ availability and price. Selected dates are visually obvious. Smooth
 interactions.
 
 The calendar reflects the lender's blocked days — a day is unavailable because
-the lender marked it blocked, never because the app guessed. The chosen window
+the lender marked it blocked, never because the app guessed. Blocked days are
+visibly grayed out (muted disc and struck-through label) before the renter taps
+them, so the conflict is obvious up front. They remain tappable: tapping one
+never changes the chosen range and surfaces an error toast, "This date is
+already booked", so the calendar can still explain why the day was refused.
+Past days stay disabled and non-interactive. The chosen window
 is the **intended** rental window; the real return date starts at handover and
 is shown that way.
 

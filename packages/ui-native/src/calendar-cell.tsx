@@ -9,14 +9,16 @@ import type { Tone } from "./tone";
  * grid logic there is not buried under a day button and an arrow button.
  *
  * A cell is a 44px-plus target with a 40px visual disc, so the touch area is
- * larger than the thing you aim at. Unavailable days are struck through *and*
- * marked `disabled` in the accessibility state, so they are never distinguished
- * by colour alone.
+ * larger than the thing you aim at. Unavailable days get a muted disc and a
+ * struck-through label, so they are never distinguished by colour alone.
+ * Blocked days stay pressable so the host can explain the conflict; only past
+ * days are truly disabled.
  */
 
 const CELL_WIDTH = "w-[14.28%]";
 const DISC_SELECTED = "bg-primary";
 const DISC_DEFAULT = "bg-accent";
+const DISC_UNAVAILABLE = "bg-muted";
 const SELECTED_TEXT: Tone = "primary-foreground";
 
 export interface DayCellProps {
@@ -41,18 +43,26 @@ export function DayCell({
   const day = Number(label.slice(-2));
   const baseTone: Tone = unavailable ? "muted-foreground" : "foreground";
   const tone = selected ? SELECTED_TEXT : baseTone;
+  let disc = DISC_DEFAULT;
+  if (unavailable) {
+    disc = DISC_UNAVAILABLE;
+  }
+  if (selected) {
+    disc = DISC_SELECTED;
+  }
 
   return (
     <Pressable
+      accessibilityHint={blocked && !isPast ? "Already booked" : undefined}
       accessibilityLabel={label}
       accessibilityRole="button"
-      accessibilityState={{ disabled: unavailable, selected }}
+      accessibilityState={{ disabled: isPast, selected }}
       className={`h-12 ${CELL_WIDTH} items-center justify-center`}
-      disabled={unavailable}
+      disabled={isPast}
       onPress={() => onPress(label)}
     >
       <View
-        className={`size-10 items-center justify-center rounded-pill ${selected ? DISC_SELECTED : DISC_DEFAULT}`}
+        className={`size-10 items-center justify-center rounded-pill ${disc}`}
       >
         <Text
           className={unavailable ? "line-through" : ""}
