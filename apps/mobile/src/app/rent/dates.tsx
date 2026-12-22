@@ -4,16 +4,17 @@ import { useRentalDraft } from "@features/rental/providers/rental-draft-provider
 import { countDays } from "@features/rental/validations/rental.schema";
 import type { Piece } from "@shared/data/catalogue";
 import { listingToPiece } from "@shared/data/listing-to-piece";
+import { todayIsoDay } from "@shared/lib/format-date";
 import { useQuery } from "@tanstack/react-query";
 import { API_ROUTES } from "@wearly/shared/api/routes";
-import { quoteRental } from "@wearly/shared/rentals/pricing";
+import { quoteRental, type RentalQuote } from "@wearly/shared/rentals/pricing";
 import { Button, IconButton } from "@wearly/ui-native/button";
 import type { CalendarRange } from "@wearly/ui-native/calendar";
 import { Calendar } from "@wearly/ui-native/calendar";
 import { Text } from "@wearly/ui-native/text";
 import { useToast } from "@wearly/ui-native/toast";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { ScrollView, View } from "react-native";
 import { authClient } from "@/lib/auth-client";
 
@@ -32,7 +33,7 @@ import { authClient } from "@/lib/auth-client";
  * return early for a missing piece without any hook ending up below a return.
  */
 
-const TODAY = new Date().toISOString().slice(0, 10);
+const TODAY = todayIsoDay();
 
 export default function DatesScreen() {
   const { pieceId } = useLocalSearchParams<{ pieceId: string }>();
@@ -84,39 +85,23 @@ function DatesBody({ piece }: DatesBodyProps) {
   const { draft, set } = useRentalDraft();
   const [error, setError] = useState<string | null>(null);
 
-  const days =
-    draft.start && draft.end ? countDays(draft.start, draft.end) : null;
-  const quote =
-    draft.start && draft.end
-      ? quoteRental({
-          endDate: draft.end,
-          pricePerDay: piece.dailyRate,
-          startDate: draft.start,
-        })
-      : null;
-  const range: CalendarRange = {
-    end: draft.end,
-    start: draft.start ?? piece.availableFrom,
-  };
-
-  // The calendar pre-selects the lender's earliest start. Write that into the
-  // draft as well, so what the calendar shows and what the flow has recorded can
-  // never disagree about what the user picked.
-  useEffect(() => {
-    if (draft.start === null) {
-      set({ start: piece.availableFrom });
-    }
-  }, [draft.start, piece.availableFrom, set]);
+  const { start, end } = draft;
+  let days: number | null = null;
+  let quote: RentalQuote | null = null;
+  if (start !== null && end !== null && end >= start) {
+    days = countDays(start, end);
+    quote = quoteRental({
+      endDate: end,
+      pricePerDay: piece.dailyRate,
+      startDate: start,
+    });
+  }
+  const range: CalendarRange = { end, start };
 
   const continueToCheckout = () => {
-    if (draft.start === null) {
-      setError("Pick the day you want it from");
-      toast.show("Pick the day you want it from", "error");
-      return;
-    }
-    if (draft.end === null) {
-      setError("Now pick the day it comes back");
-      toast.show("Now pick the day it comes back", "error");
+    if (draft.start === null || draft.end === null) {
+      setError("Pick your rental dates");
+      toast.show("Pick your rental dates", "error");
       return;
     }
     setError(null);
@@ -170,6 +155,11 @@ function DatesBody({ piece }: DatesBodyProps) {
           onChange={(next: CalendarRange) => {
             setError(null);
             set({ end: next.end, start: next.start });
+          }}
+          onRangeBlocked={() => {
+            const message = "The next day is booked — pick another date";
+            setError(message);
+            toast.show(message, "error");
           }}
           range={range}
         />

@@ -2,38 +2,29 @@ import { useCallback, useMemo, useState } from "react";
 import { View } from "react-native";
 import Animated from "react-native-reanimated";
 import { DayCell, NavButton } from "./calendar-cell";
+import { addMonths, buildGrid, WEEKDAYS } from "./calendar-grid";
+import type { CalendarRange, CalendarSelectionMode } from "./calendar-range";
+import { fromIsoDay, pickCalendarDay, toIsoDay } from "./calendar-range";
 import { useSlideIn } from "./motion";
 import { Text } from "./text";
 
 /**
  * The rental calendar.
  *
- * Date range selection is a core Wearly interaction, not a form field, so this is
- * a purpose-built month grid rather than a platform picker. Three things it has
- * to do well: make the selected range obvious, make unavailable dates
+ * Date range selection is a core Wearly interaction, not a form field, so this
+ * is a purpose-built month grid rather than a platform picker. Three things it
+ * has to do well: make the selected range obvious, make unavailable dates
  * unmistakable, and make the resulting duration and price unmissable.
  *
  * Unavailable days are grayed out and struck through, so they are not
  * distinguished by colour alone. A blocked day is still tappable: it never
  * changes the range and instead calls `onBlockedPress`, letting the host screen
- * explain why the day is unavailable. Past days stay disabled.
+ * explain why the day is unavailable. A range can never run backwards or span
+ * a blocked day — the rules live in `calendar-range.ts`. Past days stay
+ * disabled.
  */
 
-/** Monday-first. The key is the full name; only the initial is shown. */
-const WEEKDAYS = [
-  { key: "mon", label: "M" },
-  { key: "tue", label: "T" },
-  { key: "wed", label: "W" },
-  { key: "thu", label: "T" },
-  { key: "fri", label: "F" },
-  { key: "sat", label: "S" },
-  { key: "sun", label: "S" },
-] as const;
-
-export interface CalendarRange {
-  end: string | null;
-  start: string | null;
-}
+export type { CalendarRange, CalendarSelectionMode } from "./calendar-range";
 
 export interface CalendarProps {
   /** ISO `YYYY-MM-DD` keys that cannot be selected. */
@@ -47,32 +38,19 @@ export interface CalendarProps {
    */
   onBlockedPress?: (key: string) => void;
   onChange: (range: CalendarRange) => void;
+  /**
+   * Called when the day after the tapped day is blocked, so the two-day window
+   * cannot be formed. Falls back to `onBlockedPress` with that blocked day when
+   * omitted.
+   */
+  onRangeBlocked?: (blockedKey: string, attemptedEnd: string) => void;
   range: CalendarRange;
-}
-
-const toKey = (date: Date): string => date.toISOString().slice(0, 10);
-const fromKey = (key: string): Date => new Date(`${key}T00:00:00`);
-
-function addMonths(date: Date, delta: number): Date {
-  return new Date(date.getFullYear(), date.getMonth() + delta, 1);
-}
-
-function buildGrid(month: Date): (string | null)[] {
-  const first = new Date(month.getFullYear(), month.getMonth(), 1);
-  // Monday-first: getDay() is Sunday-zero, so shift it.
-  const leading = (first.getDay() + 6) % 7;
-  const daysInMonth = new Date(
-    month.getFullYear(),
-    month.getMonth() + 1,
-    0
-  ).getDate();
-  const cells: (string | null)[] = Array.from({ length: leading }, () => null);
-
-  for (let day = 1; day <= daysInMonth; day += 1) {
-    cells.push(toKey(new Date(month.getFullYear(), month.getMonth(), day)));
-  }
-
-  return cells;
+  /**
+   * `range` (default) selects a two-day rental window from a single tap.
+   * `single` picks one day for screens such as the discover filter's
+   * "Available from".
+   */
+  selectionMode?: CalendarSelectionMode;
 }
 
 export function Calendar({
@@ -80,14 +58,16 @@ export function Calendar({
   minDate,
   onBlockedPress,
   onChange,
+  onRangeBlocked,
   range,
+  selectionMode = "range",
 }: CalendarProps) {
   const [visibleMonth, setVisibleMonth] = useState(() => {
     const from = range.start ?? minDate;
-    return from ? fromKey(from) : new Date();
+    return from ? fromIsoDay(from) : new Date();
   });
   const [direction, setDirection] = useState<1 | -1>(1);
-  const monthKey = toKey(visibleMonth);
+  const monthKey = toIsoDay(visibleMonth);
   const slideStyle = useSlideIn({ direction, resetKey: monthKey });
 
   const go = useCallback((delta: 1 | -1) => {
@@ -100,20 +80,42 @@ export function Calendar({
 
   const pick = useCallback(
     (key: string) => {
-      if (blockedSet.has(key)) {
+      const result = pickCalendarDay({
+        blocked: blockedSet,
+        key,
+        minDate,
+        range,
+        selectionMode,
+      });
+      if (result.past) {
+        return;
+      }
+      if (result.changed) {
+        onChange(result.range);
+        return;
+      }
+      if (result.blockedKey === null) {
+        return;
+      }
+      if (result.blockedKey === key) {
         onBlockedPress?.(key);
         return;
       }
-      // A tap after a complete range starts a new one; a tap after only a start
-      // completes the range. That is what people expect from a range picker and
-      // it removes the "tap start again to reset" dance.
-      onChange(
-        range.start && !range.end
-          ? { end: key, start: range.start }
-          : { end: null, start: key }
-      );
+      if (onRangeBlocked) {
+        onRangeBlocked(result.blockedKey, key);
+        return;
+      }
+      onBlockedPress?.(result.blockedKey);
     },
-    [blockedSet, onBlockedPress, onChange, range.end, range.start]
+    [
+      blockedSet,
+      minDate,
+      onBlockedPress,
+      onChange,
+      onRangeBlocked,
+      range,
+      selectionMode,
+    ]
   );
 
   return (
@@ -160,9 +162,15 @@ export function Calendar({
             // biome-ignore lint/suspicious/noArrayIndexKey: positional placeholder
             return <View className="h-12 w-[14.28%]" key={`pad-${index}`} />;
           }
+          const inRange =
+            range.start !== null &&
+            range.end !== null &&
+            key > range.start &&
+            key < range.end;
           return (
             <DayCell
               blocked={blockedSet.has(key)}
+              inRange={inRange}
               isEnd={key === range.end}
               isPast={Boolean(minDate && key < minDate)}
               isStart={key === range.start}

@@ -455,7 +455,24 @@ visibly grayed out (muted disc and struck-through label) before the renter taps
 them, so the conflict is obvious up front. They remain tappable: tapping one
 never changes the chosen range and surfaces an error toast, "This date is
 already booked", so the calendar can still explain why the day was refused.
-Past days stay disabled and non-interactive. The chosen window
+Past days stay disabled and non-interactive.
+
+Range selection is a fixed two-day window, the way a Wearly rental works:
+
+- Each tap immediately selects the tapped day and the next calendar day as the
+  range — tapping the 26th selects the 26th and 27th. Tapping again starts a
+  fresh two-day window rather than extending or waiting for a second tap.
+- Month ends roll forward automatically: tapping the 30th selects the 30th and
+  31st, or the 1st of the next month when the month has 30 days.
+- Both days must be free. Tapping a day whose next day is blocked is refused
+  with a toast instead of silently creating an invalid range that the API will
+  reject later.
+- Selected days animate on the UI thread (scale pop on select, reduced-motion
+  aware), and the days between the endpoints are tinted so the range reads as
+  one continuous window.
+
+The screen opens with no dates pre-selected; the quote reads "—" until a
+complete range is chosen. The chosen window
 is the **intended** rental window; the real return date starts at handover and
 is shown that way.
 

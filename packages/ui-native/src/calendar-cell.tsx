@@ -1,4 +1,14 @@
-import { Pressable, View } from "react-native";
+import { DURATION, EASE_OUT, SPRING } from "@wearly/design-tokens/motion";
+import { useEffect, useRef } from "react";
+import { Pressable } from "react-native";
+import Animated, {
+  Easing,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withSpring,
+  withTiming,
+} from "react-native-reanimated";
 
 import { Icon } from "./icon";
 import { Text } from "./text";
@@ -13,16 +23,25 @@ import type { Tone } from "./tone";
  * struck-through label, so they are never distinguished by colour alone.
  * Blocked days stay pressable so the host can explain the conflict; only past
  * days are truly disabled.
+ *
+ * Selecting a day plays a small UI-thread scale pop (using the design system's
+ * spring tokens) so the two days of a rental window feel like one gesture
+ * rather than two hard state flips. Reduced motion keeps the state change and
+ * drops the movement.
  */
 
 const CELL_WIDTH = "w-[14.28%]";
 const DISC_SELECTED = "bg-primary";
+const DISC_IN_RANGE = "bg-primary/15";
 const DISC_DEFAULT = "bg-accent";
 const DISC_UNAVAILABLE = "bg-muted";
 const SELECTED_TEXT: Tone = "primary-foreground";
+const IN_RANGE_TEXT: Tone = "primary";
+const EASE = Easing.bezier(...EASE_OUT);
 
 export interface DayCellProps {
   blocked: boolean;
+  inRange: boolean;
   isEnd: boolean;
   isPast: boolean;
   isStart: boolean;
@@ -32,6 +51,7 @@ export interface DayCellProps {
 
 export function DayCell({
   blocked,
+  inRange,
   isEnd,
   isPast,
   isStart,
@@ -39,30 +59,68 @@ export function DayCell({
   onPress,
 }: DayCellProps) {
   const selected = isStart || isEnd;
+  const active = selected || inRange;
   const unavailable = blocked || isPast;
   const day = Number(label.slice(-2));
   const baseTone: Tone = unavailable ? "muted-foreground" : "foreground";
-  const tone = selected ? SELECTED_TEXT : baseTone;
+  let tone: Tone = baseTone;
+  if (inRange) {
+    tone = IN_RANGE_TEXT;
+  }
+  if (selected) {
+    tone = SELECTED_TEXT;
+  }
   let disc = DISC_DEFAULT;
   if (unavailable) {
     disc = DISC_UNAVAILABLE;
+  }
+  if (inRange) {
+    disc = DISC_IN_RANGE;
   }
   if (selected) {
     disc = DISC_SELECTED;
   }
 
+  const reduceMotion = useReducedMotion();
+  const scale = useSharedValue(1);
+  const wasActive = useRef(active);
+
+  useEffect(() => {
+    if (reduceMotion === true) {
+      scale.value = 1;
+    } else if (active && !wasActive.current) {
+      scale.value = 0.88;
+      scale.value = withSpring(1, selected ? SPRING.pop : SPRING.press);
+    } else {
+      scale.value = withTiming(1, { duration: DURATION.fast, easing: EASE });
+    }
+    wasActive.current = active;
+  }, [active, reduceMotion, scale, selected]);
+
+  const discStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: scale.value }],
+  }));
+
+  let hint: string | undefined;
+  if (blocked && !isPast) {
+    hint = "Already booked";
+  } else if (inRange) {
+    hint = "In your rental range";
+  }
+
   return (
     <Pressable
-      accessibilityHint={blocked && !isPast ? "Already booked" : undefined}
+      accessibilityHint={hint}
       accessibilityLabel={label}
       accessibilityRole="button"
-      accessibilityState={{ disabled: isPast, selected }}
+      accessibilityState={{ disabled: isPast, selected: active }}
       className={`h-12 ${CELL_WIDTH} items-center justify-center`}
       disabled={isPast}
       onPress={() => onPress(label)}
     >
-      <View
+      <Animated.View
         className={`size-10 items-center justify-center rounded-pill ${disc}`}
+        style={discStyle}
       >
         <Text
           className={unavailable ? "line-through" : ""}
@@ -71,7 +129,7 @@ export function DayCell({
         >
           {day}
         </Text>
-      </View>
+      </Animated.View>
     </Pressable>
   );
 }
