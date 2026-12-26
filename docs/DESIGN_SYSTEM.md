@@ -789,6 +789,8 @@ The rules that make it a control rather than a decoration:
   user can go back.
 - **An interrupted drag resets its position**, so the next drag starts from the
   resting thumb and does not jump.
+- **A rejected submit remounts the ball and fill** once they are home.
+  Otherwise React Native can restore a mid-drag position on a later render.
 - **A vertical drag is not claimed.** The responder only takes horizontal
   intent, so reusing this inside a scrolling parent stays safe.
 - **The thumb stops flush, unclipped.** Travel ends exactly at the inner edge,
