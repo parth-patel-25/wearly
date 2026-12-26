@@ -44,6 +44,14 @@
       "types": "./dist/api/client-core.d.ts",
       "default": "./dist/api/client-core.js"
     },
+    "./dates/local-day": {
+      "types": "./dist/dates/local-day.d.ts",
+      "default": "./dist/dates/local-day.js"
+    },
+    "./geo/area-label": {
+      "types": "./dist/geo/area-label.d.ts",
+      "default": "./dist/geo/area-label.js"
+    },
     "./geo/distance": {
       "types": "./dist/geo/distance.d.ts",
       "default": "./dist/geo/distance.js"

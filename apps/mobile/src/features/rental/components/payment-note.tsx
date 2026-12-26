@@ -37,7 +37,7 @@ function paymentCopy(payment: RentalPayment): {
 } {
   if (payment.mode === PAYMENT_MODES.PLACEHOLDER) {
     return {
-      copy: "Payment protection is not connected in this build. No money has been taken or reserved. When a provider is connected, the amount is authorized on request and captured only after you confirm handover.",
+      copy: "Wearly does not take payments in the app yet. No money has been taken or reserved.",
       tone: "warning",
     };
   }

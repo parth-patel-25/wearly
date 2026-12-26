@@ -12,6 +12,7 @@ import {
 } from "@shared/data/catalogue";
 import type { Filters } from "@shared/data/filters";
 import { CONDITION_OPTIONS, NO_FILTERS } from "@shared/data/filters";
+import { toLocalIsoDay } from "@wearly/shared/dates/local-day";
 import { Chip } from "@wearly/ui-native/badge";
 import { BottomSheet } from "@wearly/ui-native/bottom-sheet";
 import { Button } from "@wearly/ui-native/button";
@@ -64,7 +65,7 @@ export function FilterSheet({
   open,
   resultCount,
 }: FilterSheetProps) {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = toLocalIsoDay(new Date());
   const [calendarExpanded, setCalendarExpanded] = useState(false);
 
   return (

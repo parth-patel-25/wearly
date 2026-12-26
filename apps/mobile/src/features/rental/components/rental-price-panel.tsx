@@ -23,8 +23,8 @@ export function RentalPricePanel({ rental }: { rental: RentalSummary }) {
       />
       <View className="gap-1">
         <Text tone="muted-foreground" variant="caption">
-          No deposit is held in this build. The rental total is fixed when the
-          request is sent.
+          No deposit is held. The rental total is fixed when the request is
+          sent.
         </Text>
       </View>
     </Panel>

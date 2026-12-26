@@ -4,6 +4,7 @@ import { APP_INTERCEPTOR } from "@nestjs/core";
 import { AuthModule } from "@thallesp/nestjs-better-auth";
 import { LoggingInterceptor } from "./common/interceptors/logging.interceptor.js";
 import { auth } from "./core/auth/auth.js";
+import { AccountModule } from "./modules/account/account.module.js";
 import { AdminModule } from "./modules/admin/admin.module.js";
 import { FavouritesModule } from "./modules/favourites/favourites.module.js";
 import { HealthModule } from "./modules/health/health.module.js";
@@ -20,6 +21,7 @@ import { StorageModule } from "./modules/storage/storage.module.js";
       isGlobal: true,
     }),
     AuthModule.forRoot({ auth }),
+    AccountModule,
     AdminModule,
     FavouritesModule,
     HealthModule,

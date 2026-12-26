@@ -50,7 +50,12 @@ export interface CalendarProps {
   range: CalendarRange;
 }
 
-const toKey = (date: Date): string => date.toISOString().slice(0, 10);
+/** Local parts on purpose: `toISOString()` shifts the day east of UTC. */
+const toKey = (date: Date): string => {
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${date.getFullYear()}-${month}-${day}`;
+};
 const fromKey = (key: string): Date => new Date(`${key}T00:00:00`);
 
 function addMonths(date: Date, delta: number): Date {

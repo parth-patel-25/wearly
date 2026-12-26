@@ -11,7 +11,7 @@ import { openExternal } from "../lib/open-external";
  * Support information.
  *
  * There is no support destination configured in this build, so this view does
- * not invent one. It states what is true about the prototype and, only when an
+ * not invent one. It gives general safety guidance and, only when an
  * address is configured through the environment, offers a way to write in.
  */
 
@@ -36,13 +36,12 @@ export function SupportSheet({ onClose, open }: SupportSheetProps) {
   return (
     <BottomSheet onClose={onClose} open={open} title="Help & support">
       <Text variant="bodyMd">
-        Wearly is an early prototype. Rentals and listings are not live, and
-        saved pieces live on this device rather than on your account.
+        Questions about a listing, a rental or your account? Always meet in a
+        public place and check the piece together before you confirm handover.
       </Text>
       {SUPPORT_EMAIL === null ? (
         <Text tone="muted-foreground" variant="caption">
-          Live support is not connected in this build. Once a support address is
-          configured, it appears here.
+          Email support is not available yet.
         </Text>
       ) : (
         <View className="w-full">

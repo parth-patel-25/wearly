@@ -71,9 +71,8 @@ export function HandoverSheet({
 
       <View className="rounded-card bg-muted p-4">
         <Text tone="muted-foreground" variant="bodySm">
-          Payment protection is not connected in this build, so confirming does
-          not charge you. With a provider, the authorized amount would be
-          captured at this point.
+          Wearly does not take payments in the app yet, so confirming does not
+          charge you.
         </Text>
       </View>
     </BottomSheet>

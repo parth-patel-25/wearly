@@ -1,7 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { Injectable, InternalServerErrorException } from "@nestjs/common";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { STORAGE_FOLDERS, type StorageFolder } from "@wearly/shared/enums";
+import {
+  STORAGE_FOLDER_VALUES,
+  STORAGE_FOLDERS,
+  type StorageFolder,
+} from "@wearly/shared/enums";
 
 const ALLOWED_MIME = new Set([
   "image/jpeg",
@@ -18,6 +22,9 @@ const EXT_BY_MIME: Record<string, string> = {
   "image/png": "png",
   "image/webp": "webp",
 };
+
+/** Supabase returns at most this many objects per list call. */
+const LIST_PAGE_SIZE = 100;
 
 @Injectable()
 export class StorageService {
@@ -74,5 +81,37 @@ export class StorageService {
 
   async remove(path: string): Promise<void> {
     await this.client.storage.from(this.bucket).remove([path]);
+  }
+
+  /** Remove every upload a user ever made, including unpublished ones. */
+  async removeAllForUser(userId: string): Promise<void> {
+    await Promise.all(
+      STORAGE_FOLDER_VALUES.map((folder) =>
+        this.emptyFolder(`${folder}/${userId}`)
+      )
+    );
+  }
+
+  /** Always reads the first page, because each pass deletes what it read. */
+  private async emptyFolder(prefix: string): Promise<void> {
+    const bucket = this.client.storage.from(this.bucket);
+    const { data, error } = await bucket.list(prefix, {
+      limit: LIST_PAGE_SIZE,
+    });
+    if (error) {
+      throw error;
+    }
+    if (data.length === 0) {
+      return;
+    }
+    const removed = await bucket.remove(
+      data.map((file) => `${prefix}/${file.name}`)
+    );
+    if (removed.error) {
+      throw removed.error;
+    }
+    if (data.length === LIST_PAGE_SIZE) {
+      await this.emptyFolder(prefix);
+    }
   }
 }
