@@ -99,7 +99,12 @@ The upload key and its password are kept outside the repository. Back both up.
    Create Android OAuth clients in Google Cloud for `com.parthpatel25.wearly`
    with that SHA-1 and with the upload key's SHA-1. Without the first, Google
    sign-in fails for everyone who installs from Play.
-4. Every later upload needs a higher version code.
+4. Every later upload needs a higher version code: raise `android.versionCode`
+   in `apps/mobile/app.json`, then run `expo prebuild -p android`.
+5. Release builds use R8 to shrink and obfuscate code and resources
+   (`expo-build-properties` in `app.json`). Test the release APK before every
+   upload, because R8 problems only show at runtime. The bundle carries its own
+   mapping file, so Play can read crash reports.
 
 ## 6. Which track
 
