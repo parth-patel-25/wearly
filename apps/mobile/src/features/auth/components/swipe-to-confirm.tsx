@@ -113,6 +113,7 @@ export function SwipeToConfirm({ label, onComplete }: SwipeToConfirmProps) {
             });
             return;
           }
+          travelled.current = 0;
           Animated.spring(offset, {
             friction: 7,
             tension: 300,
@@ -122,6 +123,7 @@ export function SwipeToConfirm({ label, onComplete }: SwipeToConfirmProps) {
         },
         // The parent took the gesture mid-drag: put the ball home.
         onPanResponderTerminate: () => {
+          travelled.current = 0;
           Animated.spring(offset, {
             friction: 7,
             tension: 300,
@@ -129,6 +131,8 @@ export function SwipeToConfirm({ label, onComplete }: SwipeToConfirmProps) {
             useNativeDriver: false,
           }).start();
         },
+        // Once grabbed, the drag is not handed to a parent scroll view.
+        onPanResponderTerminationRequest: () => false,
         onStartShouldSetPanResponder: () => false,
       }),
     [offset, travel]
