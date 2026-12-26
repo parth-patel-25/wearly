@@ -1,0 +1,6 @@
+Welcome to the first release of Wearly.
+
+• Browse clothes to rent from people nearby
+• Choose your dates and send a rental request
+• List your own pieces and set a price per day
+• Arrange a public meetup and track each rental through to its return
