@@ -4,7 +4,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@wearly/ui/components/ui/button";
 import { Input } from "@wearly/ui/components/ui/input";
 import { Label } from "@wearly/ui/components/ui/label";
-import { useRouter } from "next/navigation";
 import { useCallback, useState } from "react";
 import type { FieldErrors } from "react-hook-form";
 import { useForm } from "react-hook-form";
@@ -29,11 +28,10 @@ function firstError(errors: FieldErrors<VerifyCodeInput>): string {
  * Six-digit email verification.
  *
  * The code is emailed on sign-up. Verifying proves the address without a
- * `localhost` link (which Gmail filters as spam), then the user signs in with
- * the password they chose.
+ * `localhost` link (which Gmail filters as spam) and, with
+ * `autoSignInAfterVerification`, signs the user in directly.
  */
 export function VerifyCodeForm({ email, next }: VerifyCodeFormProps) {
-  const router = useRouter();
   const [isResending, setIsResending] = useState(false);
   const { register, handleSubmit, formState } = useForm<VerifyCodeInput>({
     resolver: zodResolver(VerifyCodeSchema),
@@ -45,9 +43,8 @@ export function VerifyCodeForm({ email, next }: VerifyCodeFormProps) {
       toast.error(error.message ?? "That code did not work");
       return;
     }
-    toast.success("Email verified");
-    const search = next ? `?next=${encodeURIComponent(next)}` : "";
-    router.push(`/sign-in${search}`);
+    toast.success("Email verified. You're signed in.");
+    window.location.replace(next?.startsWith("/") ? next : "/admin");
   };
 
   const onInvalid = (errors: FieldErrors<VerifyCodeInput>) => {

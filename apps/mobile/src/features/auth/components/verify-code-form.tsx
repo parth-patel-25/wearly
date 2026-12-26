@@ -1,20 +1,22 @@
 import { authTab } from "@core/routing/routes";
-import { useResendTimer } from "@features/auth/hooks/use-resend-timer";
+import { useVerifyCompletion } from "@features/auth/hooks/use-verify-completion";
 import {
+  OTP_LENGTH,
   type VerifyCodeInput,
   VerifyCodeSchema,
 } from "@features/auth/validations/auth.schema";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Button, IconButton } from "@wearly/ui-native/button";
+import { IconButton } from "@wearly/ui-native/button";
 import { Text } from "@wearly/ui-native/text";
 import { useToast } from "@wearly/ui-native/toast";
-import { useRouter } from "expo-router";
-import { useRef, useState } from "react";
+import { useFocusEffect, useRouter } from "expo-router";
+import { useCallback, useRef, useState } from "react";
 import type { FieldErrors } from "react-hook-form";
 import { Controller, useForm } from "react-hook-form";
 import { Pressable, TextInput, View } from "react-native";
 import { authClient } from "@/lib/auth-client";
 import { OtpSlots } from "./otp-slots";
+import { VerifyCodeActions } from "./verify-code-actions";
 
 interface VerifyCodeFormProps {
   email: string;
@@ -23,30 +25,47 @@ interface VerifyCodeFormProps {
 export function VerifyCodeForm({ email }: VerifyCodeFormProps) {
   const router = useRouter();
   const toast = useToast();
-  const timer = useResendTimer();
+  const { startSigningIn, status } = useVerifyCompletion();
   const inputRef = useRef<TextInput>(null);
-  const [isResending, setIsResending] = useState(false);
+  const verifyingRef = useRef(0);
+  const [isFocused, setIsFocused] = useState(false);
   const { control, formState, handleSubmit } = useForm<VerifyCodeInput>({
     defaultValues: { otp: "" },
     mode: "onBlur",
     resolver: zodResolver(VerifyCodeSchema),
   });
 
+  // Focus once the route transition settles so the keyboard opens on arrival
+  // and the first slot shows as active without a tap.
+  useFocusEffect(
+    useCallback(() => {
+      const timeout = setTimeout(() => inputRef.current?.focus(), 250);
+      return () => clearTimeout(timeout);
+    }, [])
+  );
+
   const submit = handleSubmit(
     async ({ otp: code }) => {
-      const { error } = await authClient.emailOtp.verifyEmail({
-        email,
-        otp: code,
-      });
-      if (error) {
-        toast.show(error.message ?? "That code did not work", "error");
+      if (verifyingRef.current > 0 || status !== "idle") {
         return;
       }
-      toast.show("Email verified. Sign in to continue.", "success");
-      if (router.canDismiss()) {
-        router.dismissAll();
+      verifyingRef.current = 1;
+      try {
+        const { error } = await authClient.emailOtp.verifyEmail({
+          email,
+          otp: code,
+        });
+        if (error) {
+          toast.show(error.message ?? "That code did not work", "error");
+          inputRef.current?.focus();
+          return;
+        }
+        // The email is verified; wait for the shared session store to report
+        // authenticated before navigating, so Profile never flashes guest UI.
+        startSigningIn();
+      } finally {
+        verifyingRef.current = 0;
       }
-      router.push(authTab("login"));
     },
     (errors: FieldErrors<VerifyCodeInput>) => {
       toast.show(
@@ -56,23 +75,7 @@ export function VerifyCodeForm({ email }: VerifyCodeFormProps) {
     }
   );
 
-  const resend = async () => {
-    setIsResending(true);
-    try {
-      const { error } = await authClient.emailOtp.sendVerificationOtp({
-        email,
-        type: "email-verification",
-      });
-      if (error) {
-        toast.show(error.message ?? "Could not send another code", "error");
-        return;
-      }
-      timer.restart();
-      toast.show(`A new code is on its way to ${email}`, "success");
-    } finally {
-      setIsResending(false);
-    }
-  };
+  const isIdle = status === "idle";
 
   return (
     <View className="flex-1 gap-6">
@@ -107,7 +110,11 @@ export function VerifyCodeForm({ email }: VerifyCodeFormProps) {
             control={control}
             name="otp"
             render={({ field: { value } }) => (
-              <OtpSlots invalid={Boolean(formState.errors.otp)} value={value} />
+              <OtpSlots
+                focused={isFocused && isIdle}
+                invalid={Boolean(formState.errors.otp)}
+                value={value}
+              />
             )}
           />
         </Pressable>
@@ -119,11 +126,23 @@ export function VerifyCodeForm({ email }: VerifyCodeFormProps) {
               accessibilityLabel="Verification code"
               autoCapitalize="none"
               autoComplete="one-time-code"
+              autoFocus
               className="h-1 w-full opacity-0"
+              editable={isIdle && !formState.isSubmitting}
               keyboardType="number-pad"
-              maxLength={6}
-              onBlur={onBlur}
-              onChangeText={onChange}
+              maxLength={OTP_LENGTH}
+              onBlur={() => {
+                setIsFocused(false);
+                onBlur();
+              }}
+              onChangeText={(text) => {
+                const digits = text.replace(/\D/g, "").slice(0, OTP_LENGTH);
+                onChange(digits);
+                if (digits.length === OTP_LENGTH) {
+                  submit();
+                }
+              }}
+              onFocus={() => setIsFocused(true)}
               ref={inputRef}
               textContentType="oneTimeCode"
               value={value}
@@ -137,33 +156,13 @@ export function VerifyCodeForm({ email }: VerifyCodeFormProps) {
         ) : null}
       </View>
 
-      <View className="flex-row items-center justify-center gap-2">
-        {timer.canResend ? (
-          <Pressable
-            accessibilityRole="button"
-            disabled={isResending}
-            hitSlop={8}
-            onPress={resend}
-          >
-            <Text className="text-center" tone="primary" variant="bodySm">
-              {isResending ? "Sending a new code…" : "Resend code"}
-            </Text>
-          </Pressable>
-        ) : (
-          <Text tone="muted-foreground" variant="bodySm">
-            Resend code in {timer.formatted}
-          </Text>
-        )}
-      </View>
-
-      <Button
-        disabled={formState.isSubmitting}
-        loading={formState.isSubmitting}
-        onPress={submit}
-        size="lg"
-      >
-        {formState.isSubmitting ? "Verifying…" : "Verify"}
-      </Button>
+      <VerifyCodeActions
+        email={email}
+        isSubmitting={formState.isSubmitting}
+        onRetry={startSigningIn}
+        onVerify={submit}
+        status={status}
+      />
     </View>
   );
 }

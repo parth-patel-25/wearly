@@ -3,11 +3,16 @@ import { Text } from "@wearly/ui-native/text";
 import { View } from "react-native";
 
 interface OtpSlotsProps {
+  focused?: boolean;
   invalid?: boolean;
   value: string;
 }
 
-export function OtpSlots({ invalid = false, value }: OtpSlotsProps) {
+export function OtpSlots({
+  focused = false,
+  invalid = false,
+  value,
+}: OtpSlotsProps) {
   const activeIndex = Math.min(value.length, OTP_LENGTH - 1);
 
   return (
@@ -16,7 +21,8 @@ export function OtpSlots({ invalid = false, value }: OtpSlotsProps) {
         .slice(0, OTP_LENGTH)
         .map((slotId, index) => {
           const filled = index < value.length;
-          const active = !invalid && index === activeIndex && !filled;
+          const active =
+            focused && !invalid && index === activeIndex && !filled;
           const digit = value[index] ?? "";
           let slotClassName = "border-border bg-card";
           if (invalid) {

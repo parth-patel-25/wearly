@@ -126,11 +126,14 @@
   `authClient.useSession`)
 - [x] Email verification via 6-digit OTP (`emailOTP` plugin,
   `overrideDefaultEmailVerification`) — sign-up pushes
-  `/verify-email?email=`, which verifies the code and returns to sign-in. A
-  code avoids the `localhost` link Gmail filters as spam and needs no deep
-  link or `adb reverse`. Duplicate sign-ups also send a fresh code through
-  `emailAndPassword.onExistingUserSignUp`, so retrying an email that already
-  has an account still lands on a usable code screen.
+  `/verify-email?email=`, which verifies the code and signs the user in
+  (`autoSignInAfterVerification`). Mobile waits for the shared session store to
+  report authenticated before navigating to Home (showing "Signing you in…",
+  with retry/login states on timeout); web lands on the admin destination (or
+  `?next=`). A code avoids the `localhost` link Gmail filters as spam and needs
+  no deep link or `adb reverse`. Duplicate sign-ups also send a fresh code
+  through `emailAndPassword.onExistingUserSignUp`, so retrying an email that
+  already has an account still lands on a usable code screen.
 - [x] Extend `createApiClient` in `packages/shared` with cookie/headers support
   — not needed this pass: no authenticated API calls from mobile (catalogue is
   local); revisit when a mobile screen calls `/api/*` as a user

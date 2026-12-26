@@ -4,7 +4,8 @@ import { Button } from "@wearly/ui-native/button";
 import { Screen } from "@wearly/ui-native/screen";
 import { Text } from "@wearly/ui-native/text";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { View } from "react-native";
+import { Platform, ScrollView, View } from "react-native";
+import { KeyboardAvoidingView } from "react-native-keyboard-controller";
 
 /**
  * Email verification.
@@ -38,10 +39,23 @@ export default function VerifyEmailScreen() {
     return (
       <Screen
         className="flex-1 bg-background"
-        contentClassName="flex grow flex-col px-gutter py-6"
+        contentClassName="flex grow flex-col"
         scrollable={false}
       >
-        <VerifyCodeForm email={email} />
+        <KeyboardAvoidingView
+          behavior={Platform.OS === "ios" ? "padding" : "height"}
+          className="flex-1"
+        >
+          <ScrollView
+            automaticallyAdjustKeyboardInsets
+            contentContainerClassName="flex grow flex-col px-gutter py-6"
+            keyboardDismissMode="on-drag"
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+          >
+            <VerifyCodeForm email={email} />
+          </ScrollView>
+        </KeyboardAvoidingView>
       </Screen>
     );
   }

@@ -160,7 +160,9 @@ export const auth = betterAuth({
     // instead of a link. A code avoids the `localhost` URL that Gmail filters
     // as spam during local development and works on mobile without a deep
     // link. `sendOnSignIn` also gives an unverified account a fresh code when
-    // it tries to sign in.
+    // it tries to sign in. Auto sign-in mints the session as soon as the OTP
+    // verifies, so mobile lands straight on Home instead of returning to Log In.
+    autoSignInAfterVerification: true,
     sendOnSignIn: true,
     sendOnSignUp: true,
   },

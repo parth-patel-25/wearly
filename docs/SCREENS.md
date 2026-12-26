@@ -236,7 +236,13 @@ sign-in with Better Auth (`expoClient` + SecureStore, scheme `wearly`).
   `@react-native-google-signin/google-signin`); Facebook via the
   system-browser `signIn.social` (Apple removed; no server provider)
 - [x] Email verification — 6-digit code emailed by Better Auth's email-OTP
-  plugin; `/verify-email?email=` shows the code form. Legacy
+  plugin; `/verify-email?email=` shows the code form. The OTP input autofocuses
+  on arrival (keyboard opens, first slot active), verifies automatically when
+  the sixth digit lands, and auto-signs-in on success. Navigation to Home is
+  gated on the shared session store actually reporting authenticated (with a
+  "Signing you in…" state and polling), so the guest Profile UI never flashes;
+  if the session still cannot be hydrated the screen keeps the user in place
+  with an inline error, "Try signing in again" and "Go to Log In". Legacy
   `wearly://verify-email` links still land on the success + `?error=` states.
 - [x] Post-auth navigation — after any successful sign-in (email, Google,
   Facebook) the session store is hydrated (`refetch()` awaited via
