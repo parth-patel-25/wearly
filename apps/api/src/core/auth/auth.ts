@@ -21,6 +21,7 @@ import { isProduction } from "../config/env.js";
 import { sendEmail } from "../email/email.js";
 import { type OtpType, otpEmail } from "../email/templates/otp-email.js";
 import { ac, adminRole, superAdminRole } from "./auth.roles.js";
+import { parseClientIds } from "./client-ids.js";
 
 const logger = new Logger("Auth");
 
@@ -42,22 +43,21 @@ const authSchema = {
  * Google registers on `GOOGLE_CLIENT_ID` alone: mobile signs in with the
  * native idToken flow, which Better Auth verifies against Google's JWKS
  * (audience = clientId) — no client secret involved. The secret is only
- * needed for a browser authorization-code flow.
+ * needed for a browser authorization-code flow. It may hold several IDs,
+ * because installed app builds keep the ID they were built with.
  */
 function buildSocialProviders(): SocialProviders {
   const providers: SocialProviders = {};
-  const [googleClientId, googleClientSecret] = [
-    process.env.GOOGLE_CLIENT_ID,
-    process.env.GOOGLE_CLIENT_SECRET,
-  ];
+  const googleClientIds = parseClientIds(process.env.GOOGLE_CLIENT_ID);
+  const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET;
   const f = [
     process.env.FACEBOOK_CLIENT_ID,
     process.env.FACEBOOK_CLIENT_SECRET,
   ];
-  if (googleClientId) {
+  if (googleClientIds.length > 0) {
     if (googleClientSecret) {
       providers.google = {
-        clientId: googleClientId,
+        clientId: googleClientIds,
         clientSecret: googleClientSecret,
       };
     } else {
@@ -71,7 +71,7 @@ function buildSocialProviders(): SocialProviders {
           "(/api/auth/sign-in/social) will fail with 500. Set " +
           "GOOGLE_CLIENT_SECRET on this API host and redeploy."
       );
-      providers.google = { clientId: googleClientId };
+      providers.google = { clientId: googleClientIds };
     }
   }
   if (f[0] && f[1]) {

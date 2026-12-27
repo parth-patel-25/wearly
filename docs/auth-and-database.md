@@ -365,7 +365,7 @@ keeping apps secure" even with the Advanced Settings opt-in.)
 
 | Variable | Where it is read | Must be |
 |---|---|---|
-| `GOOGLE_CLIENT_ID` | API (root `.env`, `apps/api/src/auth.ts`) | the client ID the app signs with (token audience) |
+| `GOOGLE_CLIENT_ID` | API (root `.env`, `apps/api/src/core/auth/auth.ts`) | the client ID the app signs with (token audience); a comma-separated list while moving between projects |
 | `GOOGLE_CLIENT_SECRET` | API (root `.env`) | unused for the mobile flow; empty is fine |
 | `EXPO_PUBLIC_GOOGLE_CLIENT_ID` | mobile app (`apps/mobile/.env`) | same client ID (SDK `webClientId`) |
 
@@ -378,8 +378,23 @@ is not configured" toast.
 exists — the secret is only required for browser code flows (Facebook still
 uses the system-browser flow and keeps ID+secret gating).
 
-Gotcha: the API's `GOOGLE_CLIENT_ID` must equal the SDK's `webClientId`,
+Gotcha: the API's `GOOGLE_CLIENT_ID` must contain the SDK's `webClientId`,
 otherwise verification fails with `Invalid id token` (audience mismatch).
+
+**Moving to another Google or Firebase project.** The client ID is baked into
+each app build, so the API has to accept the old and new IDs together:
+
+1. In the new project, create the web client and one Android client per signing
+   SHA-1. In Firebase, enabling the Google provider creates the web client and
+   adding a SHA-1 creates the Android client. A package name and SHA-1 pair can
+   exist in only one project, so delete it from the old one first.
+2. Set the API's `GOOGLE_CLIENT_ID` to `<new>,<old>`, then redeploy it. The first
+   ID is the one browser flows use, and `GOOGLE_CLIENT_SECRET` belongs to it.
+3. Set `EXPO_PUBLIC_GOOGLE_CLIENT_ID` to the new ID and release a new build.
+4. Remove the old ID once old builds are no longer in use.
+
+Accounts are matched on Google's `sub`, which is the same in every project, so
+people keep their existing accounts.
 
 iOS: `promptGoogleSignIn` toasts "not available on this platform yet" —
 an iOS OAuth client + `iosClientId` wiring is pending.
