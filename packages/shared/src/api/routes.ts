@@ -5,6 +5,7 @@
  * them, so a route rename is a compile error rather than a runtime 404.
  */
 export const API_ROUTES = {
+  ACCOUNT: "/api/account",
   admin: {
     invites: {
       accept: "/api/admin/invites/accept",

@@ -782,6 +782,15 @@ The rules that make it a control rather than a decoration:
 - **Haptics mark the two moments that matter**: a light tick on grab (without
   it the first pixels of drag read as dead travel) and a medium impact on
   completion, fired fire-and-forget so neither delays the navigation.
+- **The screen gives up the iOS back swipe.** iOS 26 pops a screen from a
+  rightward drag anywhere in its content, which is the same drag as this
+  control. Any route holding `SwipeToContinue` or `SwipeToConfirm` sets
+  `gestureEnabled: false` in the root stack, and must show a back button if the
+  user can go back.
+- **An interrupted drag resets its position**, so the next drag starts from the
+  resting thumb and does not jump.
+- **A rejected submit remounts the ball and fill** once they are home.
+  Otherwise React Native can restore a mid-drag position on a later render.
 - **A vertical drag is not claimed.** The responder only takes horizontal
   intent, so reusing this inside a scrolling parent stays safe.
 - **The thumb stops flush, unclipped.** Travel ends exactly at the inner edge,
@@ -1078,8 +1087,8 @@ Never introduce a second styling system, and never add a component library.
 
 | Date | Change |
 | --- | --- |
-| 2026-12-22 | Mobile verify-email screen wraps its form in `KeyboardAvoidingView` + keyboard-aware `ScrollView` (handled taps, dismiss on drag, iOS inset adjustment). `OtpSlots` gains a `focused` state so the first circle is active only while the input is focused, and the form autofocuses on arrival with automatic submission at the sixth digit. §10. |
-| 2026-12-22 | `Calendar` picks a fixed two-day rental window in one tap: tapping a day immediately selects that day and the next (`{ start: tapped, end: tapped + 1 }`), rolling month ends forward (30 Jun → 1 Jul). Every tap starts a fresh two-day window instead of start-then-end. A blocked next day refuses the tap (`onRangeBlocked`/`onBlockedPress`) rather than creating an invalid range. Day cells animate selection with a UI-thread scale pop (reduced-motion aware), the interior of a chosen range is tinted, and dates use local calendar keys rather than UTC `toISOString` so IST no longer shifts a day. `Calendar` gains `selectionMode="single"` for the filter's single-date picker. Rent dates opens with no pre-selected dates; filter and rent use local `todayIsoDay`. §9. |
+| 2026-12-26 | Swipe controls no longer fight the iOS back swipe: `welcome` and `auth` set `gestureEnabled: false`, and `SwipeToContinue` / `SwipeToConfirm` keep the gesture once grabbed and reset their position when a drag fails or is interrupted. §10. |
+| 2026-12-22 | `Calendar` day keys use the local calendar day, not `toISOString()`. East of UTC the old keys were one day early, so every month began on the last day of the previous month, missed its own last day, and sat under the wrong weekday. "Today" on the rent dates screen, the Discover filter and listing data uses `toLocalIsoDay` from `@wearly/shared/dates/local-day` for the same reason. |
 | 2026-12-15 | `Calendar` blocked/booked days are visually grayed out with a `bg-muted` disc and struck-through `muted-foreground` label instead of the normal `bg-accent` disc. They remain tappable and never change the range: `Calendar` gains `onBlockedPress`, which the rent dates screen wires to an error toast ("This date is already booked") and the listing availability screen uses to unblock a day. Past days stay disabled. |
 | 2026-12-03 | `SearchField` input now fills the pill (`self-stretch`) with `py-0` and `textAlignVertical="center"`: Android's `EditText` padding left the text ~1dp high and `items-center` could not correct it. The stretch keeps the whole pill tappable after the padding reset. §10. |
 | 2026-12-03 | Home search placeholder shortened to "Search dresses, looks…". Android lays a `TextInput` `hint` out before the line clamp applies and RN only calls `setLines(1)` for `multiline={false}`, so the previous longer copy wrapped and its clipped second line bled out under the pill instead of ellipsizing. `SearchField` now documents the one-line placeholder limit. §10. |

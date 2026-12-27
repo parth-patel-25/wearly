@@ -55,7 +55,8 @@ The build order and current status are in
 
 ## Deployment
 
-See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for the Vercel + Supabase + EAS runbook.
+See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for the Vercel + Supabase + EAS runbook
+and [docs/PLAY_STORE_RELEASE.md](docs/PLAY_STORE_RELEASE.md) for the Google Play release.
 
 ## Getting started
 

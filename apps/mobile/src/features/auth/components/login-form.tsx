@@ -93,10 +93,7 @@ export function LoginForm() {
         <Pressable
           hitSlop={8}
           onPress={() =>
-            toast.show(
-              "Password reset is not part of this prototype yet",
-              "info"
-            )
+            toast.show("Password reset is not available in the app yet", "info")
           }
         >
           <Text tone="primary" variant="label">

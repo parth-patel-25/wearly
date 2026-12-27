@@ -44,7 +44,7 @@ Proves the design language and the hero-expansion interaction end to end.
   blur target (Android `BlurTargetView` + `BlurView`, tap outside or the close
   button to dismiss), saved-pieces grid,
   account and
-  sign-out, help/legal configuration hooks and app version. Progress reaches
+  sign-out, account deletion, help/legal configuration hooks and app version. Progress reaches
   100% through achievable steps only. See `docs/PROFILE_PHASES.md` for Phase 2/3.
 
 **Connective tissue, not signature screens:**

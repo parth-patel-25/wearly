@@ -6,6 +6,7 @@ import { datesFor, ROUTES } from "@core/routing/routes";
 import { useFavourites } from "@features/favourites/hooks/use-favourites";
 import { FullScreenImageViewer } from "@features/product/components/image-viewer";
 import { ProductSkeleton } from "@features/product/components/product-skeleton";
+import { ReportListing } from "@features/product/components/report-listing";
 import { useHeroParallax } from "@features/product/hooks/use-hero-parallax";
 import {
   type ProfileProgress,
@@ -367,7 +368,7 @@ function ProductDetail({ piece }: ProductDetailProps) {
             />
             <Policy
               icon="lock"
-              text="Payment protection is not connected in this build, so no money is taken or reserved."
+              text="Wearly does not take payments in the app yet, so no money is taken or reserved here."
             />
             <Policy
               icon="sparkles"
@@ -386,12 +387,13 @@ function ProductDetail({ piece }: ProductDetailProps) {
               <View className="flex-1 gap-1">
                 <Text variant="bodySm">Not reviewed yet</Text>
                 <Text tone="muted-foreground" variant="caption">
-                  This prototype has no real renters, so there is nothing honest
-                  to show here.
+                  Reviews will appear here once people have rented this piece.
                 </Text>
               </View>
             </View>
           </Section>
+
+          <ReportListing listingId={piece.id} title={piece.name} />
 
           <Section title="About Wearly">
             <View className="gap-3">
@@ -497,7 +499,7 @@ function StickyCta({ dailyRate, pieceId, status }: StickyCtaProps) {
   return (
     <View className="border-border border-t bg-card px-gutter pt-4 pb-10">
       <Button onPress={() => router.push(datesFor(pieceId))} size="lg">
-        Rent this
+        {"Rent this  "}
         <Text tone="primary-foreground" variant="caption">
           {`${formatRupees(dailyRate)} / day`}
         </Text>

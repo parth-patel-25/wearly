@@ -177,8 +177,8 @@ export default function ReviewRequestScreen() {
         <Card className="flex-row items-start gap-3 p-5" variant="muted">
           <Icon name="shield" size="sm" tone="muted-foreground" />
           <Text className="flex-1" tone="muted-foreground" variant="bodySm">
-            Payment protection is not connected in this build. No money has been
-            taken or reserved. Sending this only asks the lender.
+            Wearly does not take payments in the app yet. Sending this only asks
+            the lender: no money is taken or reserved.
           </Text>
         </Card>
 

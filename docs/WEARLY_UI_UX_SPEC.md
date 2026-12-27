@@ -599,6 +599,12 @@ official policy. Payments remain hidden until a provider exists; notification
 settings and rental activity are real, account-backed rows (see §7.12) — the
 bell no longer pretends the rental list is a notification inbox.
 
+Delete account is the last account row. It confirms in a sheet that says what is
+erased and what the other person in a finished rental keeps. The server refuses
+while a rental is open, and that message is shown as an error toast. On the
+product page, "Report this listing" emails support with the listing ID and is
+hidden until `EXPO_PUBLIC_SUPPORT_EMAIL` is set.
+
 ### 7.12 Notifications
 
 Three surfaces, one rule: a notification always opens the thing it is about.

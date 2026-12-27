@@ -34,7 +34,7 @@ const COPY: Record<NotificationPermissionState, PermissionCopy> = {
     title: "Notifications are on",
   },
   unavailable: {
-    body: "Push is not available in this build, but every update still arrives in your inbox.",
+    body: "Push is not available on this device, but every update still arrives in your inbox.",
     title: "Inbox only on this device",
   },
   undetermined: {

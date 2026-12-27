@@ -9,8 +9,8 @@ import { View } from "react-native";
  *
  * Wearly is two-sided, so the invitation to lend belongs on Profile. It
  * links to the existing List destination — a real, honest screen that outlines
- * the guided flow rather than a dead control. The caption says the flow itself
- * is still to come; the prototype does not pretend otherwise.
+ * the guided flow rather than a dead control. The caption says what
+ * the lender controls.
  */
 
 export function LendCta() {
@@ -23,7 +23,7 @@ export function LendCta() {
         Lend with Wearly
       </Button>
       <Text tone="muted-foreground" variant="caption">
-        Sharing pieces with Wearly opens when the guided listing flow ships.
+        List a piece in a few steps and choose your own price per day.
       </Text>
     </View>
   );

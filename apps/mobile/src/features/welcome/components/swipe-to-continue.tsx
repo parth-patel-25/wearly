@@ -125,6 +125,7 @@ export function SwipeToContinue({ label, onComplete }: SwipeToContinueProps) {
             latestComplete.current();
             return;
           }
+          travelled.current = 0;
           Animated.spring(offset, {
             friction: 7,
             tension: 300,
@@ -135,6 +136,7 @@ export function SwipeToContinue({ label, onComplete }: SwipeToContinueProps) {
         // The parent took the gesture mid-drag (release and terminate never
         // fire for the same gesture): put the thumb home.
         onPanResponderTerminate: () => {
+          travelled.current = 0;
           Animated.spring(offset, {
             friction: 7,
             tension: 300,
@@ -142,6 +144,8 @@ export function SwipeToContinue({ label, onComplete }: SwipeToContinueProps) {
             useNativeDriver: false,
           }).start();
         },
+        // Once grabbed, the drag is not handed to a parent scroll view.
+        onPanResponderTerminationRequest: () => false,
         onStartShouldSetPanResponder: () => false,
       }),
     [offset, scrollDistance]

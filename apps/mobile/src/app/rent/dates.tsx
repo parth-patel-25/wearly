@@ -8,6 +8,7 @@ import { todayIsoDay } from "@shared/lib/format-date";
 import { useQuery } from "@tanstack/react-query";
 import { API_ROUTES } from "@wearly/shared/api/routes";
 import { quoteRental, type RentalQuote } from "@wearly/shared/rentals/pricing";
+import { toLocalIsoDay } from "@wearly/shared/dates/local-day";
 import { Button, IconButton } from "@wearly/ui-native/button";
 import type { CalendarRange } from "@wearly/ui-native/calendar";
 import { Calendar } from "@wearly/ui-native/calendar";
@@ -33,7 +34,7 @@ import { authClient } from "@/lib/auth-client";
  * return early for a missing piece without any hook ending up below a return.
  */
 
-const TODAY = todayIsoDay();
+const TODAY = toLocalIsoDay(new Date());
 
 export default function DatesScreen() {
   const { pieceId } = useLocalSearchParams<{ pieceId: string }>();

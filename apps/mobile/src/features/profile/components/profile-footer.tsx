@@ -16,6 +16,7 @@ export interface ProfileFooterProps {
   /** Whether the account already has a photo — drives the photo row's supporting line. */
   hasPhoto: boolean;
   isAuthenticated: boolean;
+  onDeleteAccount: () => void;
   onEditName: () => void;
   onEditPhoto: () => void;
   onOpenNotifications: () => void;
@@ -25,6 +26,7 @@ export interface ProfileFooterProps {
 export function ProfileFooter({
   hasPhoto,
   isAuthenticated,
+  onDeleteAccount,
   onEditName,
   onEditPhoto,
   onOpenNotifications,
@@ -36,6 +38,7 @@ export function ProfileFooter({
       {isAuthenticated ? (
         <ProfileAccount
           hasPhoto={hasPhoto}
+          onDeleteAccount={onDeleteAccount}
           onEditName={onEditName}
           onEditPhoto={onEditPhoto}
           onOpenNotifications={onOpenNotifications}

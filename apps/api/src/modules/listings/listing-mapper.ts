@@ -1,12 +1,14 @@
 import type { listings } from "@wearly/db/schema/listings";
 import type { Listing } from "@wearly/shared/api/types";
+import { coarseAreaLabel } from "@wearly/shared/geo/area-label";
 
 /**
  * Row → public listing.
  *
  * Coordinates are intentionally dropped here. Every public read path goes
  * through this mapper, so a new endpoint cannot leak `latitude`/`longitude` by
- * spreading the row into a response.
+ * spreading the row into a response. The area is lender-typed free text, so it is
+ * coarsened here too: a pasted street address must not reach the public feed.
  */
 export interface ListingLender {
   image?: string | null;
@@ -18,7 +20,7 @@ export function toListing(
   lender: ListingLender = {}
 ): Listing {
   return {
-    areaLabel: row.areaLabel,
+    areaLabel: coarseAreaLabel(row.areaLabel),
     availability: row.availability ?? [],
     brand: row.brand,
     category: row.category,

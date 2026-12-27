@@ -1,0 +1,9 @@
+Welcome to Wearly. Rent outfits from people nearby, or lend your own.
+
+• Browse clothes, choose your dates and send a rental request
+• List your own pieces and set a price per day
+• Track each rental from meetup to return
+
+New in this build:
+• Swipe buttons for getting started, logging in and signing up are more reliable
+• If you let go early, the swipe now starts again from the beginning

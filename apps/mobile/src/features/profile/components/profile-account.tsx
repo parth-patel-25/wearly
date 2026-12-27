@@ -8,14 +8,15 @@ import { ProfileRow } from "./profile-row";
  * Account and settings.
  *
  * A short group, not a settings hierarchy: the only account actions this build
- * supports are the profile photo, editing the display name and signing out.
- * Sign-out is a destructive row, so it is visually distinct and confirms
- * before acting.
+ * supports are the profile photo, editing the display name, signing out and
+ * deleting the account. The last two are destructive rows, so they are visually
+ * distinct and confirm before acting.
  */
 
 export interface ProfileAccountProps {
   /** Whether the account already has a photo — drives the row's supporting line. */
   hasPhoto: boolean;
+  onDeleteAccount: () => void;
   onEditName: () => void;
   onEditPhoto: () => void;
   onOpenNotifications: () => void;
@@ -24,6 +25,7 @@ export interface ProfileAccountProps {
 
 export function ProfileAccount({
   hasPhoto,
+  onDeleteAccount,
   onEditName,
   onEditPhoto,
   onOpenNotifications,
@@ -59,6 +61,13 @@ export function ProfileAccount({
           icon="lock"
           label="Sign out"
           onPress={onSignOut}
+          tone="destructive"
+        />
+        <ProfileRow
+          detail="Permanently erase your account and listings"
+          icon="user"
+          label="Delete account"
+          onPress={onDeleteAccount}
           tone="destructive"
         />
       </Card>

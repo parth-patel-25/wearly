@@ -282,7 +282,7 @@ call uses the rental id as its idempotency key.
 | Data | Where | Exposed? |
 | --- | --- | --- |
 | Listing coordinates | `listings.latitude`, `listings.longitude` | **Never**. Service-layer only. |
-| Listing area label | `listings.area_label` | Yes, e.g. "Bandra West". |
+| Listing area label | `listings.area_label` | Yes, e.g. "Bandra West". Coarsened by `coarseAreaLabel` because lenders paste full addresses. |
 | Renter search coordinates | Request body only | No. Not persisted, not logged. |
 | Meetup place | `meetup_proposals.place_name`, `area_label` | Yes, to both parties. Public place only. |
 | Meetup coordinates | — | Never collected. |

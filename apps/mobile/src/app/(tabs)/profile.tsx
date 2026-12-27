@@ -9,6 +9,7 @@ import { ProfileHeader } from "@features/profile/components/profile-header";
 import { ProfilePhotoViewer } from "@features/profile/components/profile-photo-viewer";
 import { SavedGridSkeleton } from "@features/profile/components/saved-grid-skeleton";
 import { StyleAnswersSheet } from "@features/profile/components/style-answers-sheet";
+import { useDeleteAccount } from "@features/profile/hooks/use-delete-account";
 import { useSignOut } from "@features/profile/hooks/use-sign-out";
 import { useCatalogueGrid } from "@shared/hooks/use-catalogue-grid";
 import { EmptyState } from "@wearly/ui-native/display";
@@ -38,6 +39,8 @@ export default function ProfileScreen() {
   const router = useRouter();
   const { state } = useSession();
   const { isSigningOut, signOut } = useSignOut();
+  const { deleteAccount, isDeleting } = useDeleteAccount();
+  const [deleteOpen, setDeleteOpen] = useState(false);
   const [editNameOpen, setEditNameOpen] = useState(false);
   const [editPhotoOpen, setEditPhotoOpen] = useState(false);
   const [photoPreviewOpen, setPhotoPreviewOpen] = useState(false);
@@ -68,6 +71,7 @@ export default function ProfileScreen() {
           <ProfileFooter
             hasPhoto={hasPhoto}
             isAuthenticated={state.isAuthenticated}
+            onDeleteAccount={() => setDeleteOpen(true)}
             onEditName={() => setEditNameOpen(true)}
             onEditPhoto={() => setEditPhotoOpen(true)}
             onOpenNotifications={() => router.push(ROUTES.notificationSettings)}
@@ -122,6 +126,21 @@ export default function ProfileScreen() {
         open={signOutOpen}
         pending={isSigningOut}
         title="Sign out?"
+      />
+
+      <ConfirmSheet
+        body="This erases your profile, photos, listings, saved pieces and notifications. Finished rentals stay in the other person's history without your name. It cannot be undone."
+        confirmLabel="Delete my account"
+        onClose={() => setDeleteOpen(false)}
+        onConfirm={async () => {
+          const done = await deleteAccount();
+          if (done) {
+            setDeleteOpen(false);
+          }
+        }}
+        open={deleteOpen}
+        pending={isDeleting}
+        title="Delete your account?"
       />
     </View>
   );

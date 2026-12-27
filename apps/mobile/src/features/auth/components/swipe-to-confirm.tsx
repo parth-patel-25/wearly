@@ -62,6 +62,11 @@ export function SwipeToConfirm({ label, onComplete }: SwipeToConfirmProps) {
   const width = trackWidth > 0 ? trackWidth : screen - PAGE_GUTTER;
   const travel = Math.max(0, width - BALL_SIZE - TRACK_INSET * 2);
 
+  // Bumped once the ball is home after a rejected submit. The form re-renders
+  // while the ball is still moving, and React Native can later restore that
+  // mid-drag position; fresh views have no old position to restore.
+  const [restKey, setRestKey] = useState(0);
+
   const offset = useRef(new Animated.Value(0)).current;
   const travelled = useRef(0);
   const dragStart = useRef(0);
@@ -109,10 +114,15 @@ export function SwipeToConfirm({ label, onComplete }: SwipeToConfirmProps) {
                 tension: 300,
                 toValue: 0,
                 useNativeDriver: false,
-              }).start();
+              }).start(({ finished }) => {
+                if (finished) {
+                  setRestKey((key) => key + 1);
+                }
+              });
             });
             return;
           }
+          travelled.current = 0;
           Animated.spring(offset, {
             friction: 7,
             tension: 300,
@@ -122,6 +132,7 @@ export function SwipeToConfirm({ label, onComplete }: SwipeToConfirmProps) {
         },
         // The parent took the gesture mid-drag: put the ball home.
         onPanResponderTerminate: () => {
+          travelled.current = 0;
           Animated.spring(offset, {
             friction: 7,
             tension: 300,
@@ -129,6 +140,8 @@ export function SwipeToConfirm({ label, onComplete }: SwipeToConfirmProps) {
             useNativeDriver: false,
           }).start();
         },
+        // Once grabbed, the drag is not handed to a parent scroll view.
+        onPanResponderTerminationRequest: () => false,
         onStartShouldSetPanResponder: () => false,
       }),
     [offset, travel]
@@ -165,6 +178,7 @@ export function SwipeToConfirm({ label, onComplete }: SwipeToConfirmProps) {
 
       <Animated.View
         className="absolute inset-y-0 left-0 overflow-hidden bg-primary"
+        key={`fill-${restKey}`}
         style={{ width: fillWidth }}
       >
         {/* Full-track width inside the clipping fill, so this label sits
@@ -182,6 +196,7 @@ export function SwipeToConfirm({ label, onComplete }: SwipeToConfirmProps) {
 
       <Animated.View
         className="absolute top-1 left-1"
+        key={`ball-${restKey}`}
         style={{
           height: BALL_SIZE,
           transform: [{ translateX: offset }],

@@ -92,6 +92,9 @@ export default function RootLayout() {
                             name="welcome"
                             options={{
                               animation: "slide_from_right",
+                              // iOS 26 swipes back from anywhere on screen,
+                              // which steals the swipe-to-continue drag.
+                              gestureEnabled: false,
                               headerShown: false,
                             }}
                           />
@@ -188,7 +191,12 @@ export default function RootLayout() {
                           />
                           <Stack.Screen
                             name="auth"
-                            options={{ headerShown: false }}
+                            // Same conflict with swipe-to-confirm. The screen
+                            // has its own back button.
+                            options={{
+                              gestureEnabled: false,
+                              headerShown: false,
+                            }}
                           />
                           <Stack.Screen
                             name="verify-email"

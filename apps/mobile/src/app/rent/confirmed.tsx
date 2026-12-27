@@ -145,9 +145,8 @@ export default function RequestSentScreen() {
         <Card className="flex-row items-start gap-3 p-5" variant="muted">
           <Icon name="lock" size="sm" tone="muted-foreground" />
           <Text className="flex-1" tone="muted-foreground" variant="bodySm">
-            Payment protection is not connected in this build, so sending this
-            did not charge or reserve anything. A real provider would authorize
-            the amount only after the lender accepts.
+            Wearly does not take payments in the app yet, so sending this did
+            not charge or reserve anything.
           </Text>
         </Card>
 

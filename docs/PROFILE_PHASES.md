@@ -30,6 +30,9 @@ Supported by the current app (Better Auth session + local session state).
 - [x] Settings + sign-out with confirmation and Better Auth `signOut`
       (`features/profile/components/profile-account.tsx`, `hooks/use-sign-out.ts`,
       `components/confirm-sheet.tsx`)
+- [x] Delete account with confirmation, through `DELETE /api/account`
+      (`features/profile/hooks/use-delete-account.ts`,
+      `apps/api/src/modules/account/`)
 - [x] Help & support — honest information view; email action only when
       `EXPO_PUBLIC_SUPPORT_EMAIL` is configured
       (`features/profile/components/support-sheet.tsx`)

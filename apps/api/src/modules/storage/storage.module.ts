@@ -4,6 +4,7 @@ import { StorageService } from "./storage.service.js";
 
 @Module({
   controllers: [StorageController],
+  exports: [StorageService],
   providers: [StorageService],
 })
 export class StorageModule {}

@@ -1,4 +1,5 @@
 import type { Listing } from "@wearly/shared/api/types";
+import { toLocalIsoDay } from "@wearly/shared/dates/local-day";
 import type { Condition } from "@wearly/shared/enums";
 import type { Piece } from "./catalogue";
 
@@ -24,16 +25,16 @@ export interface Proximity {
  * the rest are the pre-migration vocabulary (web UI, listing form, seeds).
  */
 const LEGACY_CONDITION: Readonly<Record<string, Condition>> = {
-  brand_new_with_tags: "brand_new_with_tags",
-  brand_new_without_tags: "brand_new_without_tags",
-  excellent: "excellent",
-  good: "good",
-  fair: "fair",
   "Brand New with Tags": "brand_new_with_tags",
   "Brand New without Tags": "brand_new_without_tags",
-  Good: "good",
+  brand_new_with_tags: "brand_new_with_tags",
+  brand_new_without_tags: "brand_new_without_tags",
   Excellent: "excellent",
+  excellent: "excellent",
   Fair: "fair",
+  fair: "fair",
+  Good: "good",
+  good: "good",
   "good-condition": "good",
   "like-new": "brand_new_without_tags",
 };
@@ -50,17 +51,19 @@ export function normaliseCondition(raw: string): Condition | null {
  * here. A `Proximity` is only ever passed from a discovery result, which is the
  * one place the API computes a distance.
  */
-export function listingToPiece(listing: Listing, proximity: Proximity = {}): Piece {
+export function listingToPiece(
+  listing: Listing,
+  proximity: Proximity = {}
+): Piece {
   const photos = (listing.photos ?? []).filter(Boolean);
   const images = photos.length ? photos : [""];
   const areaLabel = listing.areaLabel ?? "";
 
   return {
     areaLabel,
-    availableFrom: new Date().toISOString().slice(0, 10),
+    availableFrom: toLocalIsoDay(new Date()),
     category: (listing.category as Piece["category"]) ?? "Dresses",
     condition: normaliseCondition(listing.condition),
-    status: listing.status ?? "published",
     dailyRate: Number(listing.pricePerDay) || 0,
     deposit: 0,
     description: listing.description ?? "",
@@ -76,6 +79,7 @@ export function listingToPiece(listing: Listing, proximity: Proximity = {}): Pie
     },
     name: listing.title,
     size: listing.size ?? "",
+    status: listing.status ?? "published",
     unavailable: listing.availability ?? [],
   };
 }
