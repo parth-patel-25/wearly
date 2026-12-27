@@ -53,36 +53,6 @@ export interface CalendarProps {
   selectionMode?: CalendarSelectionMode;
 }
 
-/** Local parts on purpose: `toISOString()` shifts the day east of UTC. */
-const toKey = (date: Date): string => {
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${date.getFullYear()}-${month}-${day}`;
-};
-const fromKey = (key: string): Date => new Date(`${key}T00:00:00`);
-
-function addMonths(date: Date, delta: number): Date {
-  return new Date(date.getFullYear(), date.getMonth() + delta, 1);
-}
-
-function buildGrid(month: Date): (string | null)[] {
-  const first = new Date(month.getFullYear(), month.getMonth(), 1);
-  // Monday-first: getDay() is Sunday-zero, so shift it.
-  const leading = (first.getDay() + 6) % 7;
-  const daysInMonth = new Date(
-    month.getFullYear(),
-    month.getMonth() + 1,
-    0
-  ).getDate();
-  const cells: (string | null)[] = Array.from({ length: leading }, () => null);
-
-  for (let day = 1; day <= daysInMonth; day += 1) {
-    cells.push(toKey(new Date(month.getFullYear(), month.getMonth(), day)));
-  }
-
-  return cells;
-}
-
 export function Calendar({
   blocked = [],
   minDate,

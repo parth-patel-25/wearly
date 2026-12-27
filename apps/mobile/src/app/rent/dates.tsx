@@ -4,11 +4,10 @@ import { useRentalDraft } from "@features/rental/providers/rental-draft-provider
 import { countDays } from "@features/rental/validations/rental.schema";
 import type { Piece } from "@shared/data/catalogue";
 import { listingToPiece } from "@shared/data/listing-to-piece";
-import { todayIsoDay } from "@shared/lib/format-date";
 import { useQuery } from "@tanstack/react-query";
 import { API_ROUTES } from "@wearly/shared/api/routes";
-import { quoteRental, type RentalQuote } from "@wearly/shared/rentals/pricing";
 import { toLocalIsoDay } from "@wearly/shared/dates/local-day";
+import { quoteRental, type RentalQuote } from "@wearly/shared/rentals/pricing";
 import { Button, IconButton } from "@wearly/ui-native/button";
 import type { CalendarRange } from "@wearly/ui-native/calendar";
 import { Calendar } from "@wearly/ui-native/calendar";
