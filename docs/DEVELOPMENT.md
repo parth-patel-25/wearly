@@ -148,8 +148,8 @@ bun run dev --filter=@wearly/mobile
 
 Then:
 
-- Web — <http://localhost:3000> (the design-system showcase is at
-  `/design-system`)
+- Web — <http://localhost:3000> (the marketing landing page is at `/`; the
+  design-system showcase is at `/design-system`)
 - API — <http://localhost:4000/api/health>
 - Mobile — `expo run:android` compiles the native app, installs it on the
   connected device/emulator, and starts Metro on `8081`

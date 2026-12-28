@@ -10,7 +10,7 @@ Bun is the package manager and task runner; Node runs the apps.
 | Build / orchestration | Turborepo 2.11, Bun 1.3+ |
 | Language | TypeScript 6.0.3 (`strict`) everywhere |
 | Lint / format | Ultracite (Biome 2.5) — single root `biome.jsonc` |
-| Web | Next.js 16.3 (App Router), Tailwind CSS v4, shadcn/ui, HeroUI v3 |
+| Web | Next.js 16.3 (App Router), Tailwind CSS v4, shadcn/ui, HeroUI v3, Framer Motion |
 | Mobile | Expo SDK 57, React Native 0.86, Expo Router, Uniwind 1.12, HeroUI Native 1.0 |
 | API | NestJS 12 (ESM), zod validation, Better Auth at `/api/auth/*` |
 | Contracts | `@wearly/shared` — zod schemas + inferred types + typed fetch client |
@@ -77,9 +77,16 @@ bun run fix               # ultracite fix (auto-format)
 Web routes:
 
 ```
-http://localhost:3000/                landing page
-http://localhost:3000/design-system  token + component showcase
+http://localhost:3000/                public marketing landing page
+http://localhost:3000/sign-in         admin sign-in (auth gate)
+http://localhost:3000/design-system   token + component showcase
 ```
+
+The root `/` is Wearly's public marketing landing page
+(`apps/web/src/features/marketing`): editorial hero, occasions, how it works,
+app preview and the Google Play download link. Auth and admin live unchanged
+under `/sign-in` and `/admin`; the root no longer redirects to sign-in, and
+`/sign-in` still sends a signed-in visitor to `/admin`.
 
 Individual apps:
 

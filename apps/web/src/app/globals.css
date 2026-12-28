@@ -62,6 +62,14 @@
     -webkit-text-size-adjust: 100%;
   }
 
+  /* Smooth in-page anchor scrolling only when motion is welcome; the
+     reduced-motion block below forces `auto` otherwise. */
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
   body {
     font-family: var(--wearly-font-sans);
     font-synthesis-weight: none;
@@ -96,6 +104,15 @@
       animation-iteration-count: 1 !important;
       transition-duration: 1ms !important;
     }
+  }
+}
+
+/* Scroll reveals are an enhancement: without JS or with reduced motion the
+   resting state must still be visible. */
+@media (prefers-reduced-motion: reduce), (scripting: none) {
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
   }
 }
 

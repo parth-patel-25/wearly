@@ -916,6 +916,54 @@ centre against — which renders as everything jammed into the top-left corner.
 Any custom `contentClassName` has to keep `grow` unless it deliberately owns the
 height.
 
+---
+
+## 10B. Marketing landing page (web)
+
+The public landing page at `/` follows the same tokens and restraint as the
+product. It is *editorial*, not a separate brand: photography leads, type comes
+from the semantic scale, and rose stays an accent.
+
+- **Tokens only.** `bg-background` / `bg-muted` / `bg-card` / `bg-accent` /
+  `bg-primary` surfaces, `text-foreground` / `text-muted-foreground` /
+  `text-primary` text, `rounded-media` / `rounded-card` / `rounded-5xl` shapes,
+  `text-display` / `text-heading-*` / `text-body-*` type. No new palette, no
+  hardcoded hex, no arbitrary sizes or radii. Dark mode comes from the same
+  tokens — check both themes.
+- **Editorial composition.** Asymmetric desktop grids, generous whitespace and
+  one strong image per section beat card grids and decoration. No gradients,
+  glassmorphism, floating-dashboard mockups or icon soup. Hover motion is
+  limited to a restrained image scale.
+- **Honest content.** The app showcase uses the real bundled onboarding artwork
+  (`apps/mobile/assets/images/onboarding-hero-girl.png`, copied to
+  `public/marketing/`) with the real onboarding copy. Never draw fake app
+  screens, fake listings, fake reviews, ratings or usage counts. Marketing
+  photography is decorative editorial imagery under `public/marketing/`, not a
+  claim that those are app listings.
+- **Links.** The only outbound product link is the Google Play listing
+  (`https://play.google.com/store/apps/details?id=com.parthpatel25.wearly`).
+  Privacy, terms, support and the Timetrix attribution stay unlinked unless a
+  real destination exists in the repository or environment — never invent one.
+  "A product by Timetrix" is plain text.
+- **Motion.** `framer-motion` drives the reveal and hover layer. The JS easing
+  and duration constants in `features/marketing/lib/motion.ts` mirror
+  `motion.css` (`--wearly-ease-out` = `cubic-bezier(0.16, 1, 0.3, 1)`, 300ms);
+  change them together. Transform and opacity only. `useReducedMotion` skips
+  every animated path and renders content in its resting state, and scroll
+  reveals must never be the only thing that makes content visible. In-page
+  smooth scrolling is enabled only under `prefers-reduced-motion: no-preference`.
+- **Accessibility.** Semantic landmarks (`header`, `nav`, `main`, `section`
+  with accessible names, `footer`), one `h1`, visible focus rings, 44px minimum
+  targets, descriptive alt text on meaningful photography and empty alt on
+  purely decorative imagery. The mobile menu exposes `aria-expanded` /
+  `aria-controls` and closes on Escape and link activation.
+- **SEO.** Server-rendered page metadata: title, description, Open Graph,
+  Twitter card, canonical and a 1200×630 image, plus `MobileApplication` JSON-LD
+  with the Google Play URL. Canonical/OG origins read `NEXT_PUBLIC_SITE_URL`
+  with a localhost development fallback.
+
+---
+
 ## 11. Admin rules
 
 Admin is the same brand, not a separate product — and specifically *not* a
@@ -1078,6 +1126,7 @@ Never introduce a second styling system, and never add a component library.
 
 | Date | Change |
 | --- | --- |
+| 2026-12-28 | New `apps/web` public marketing landing page at `/` (§10B): editorial sections built only from existing tokens, Framer Motion reveals/hover with reduced-motion fallbacks, real mobile onboarding artwork in the app preview (no fabricated screenshots), Google Play CTA, Timetrix plain-text attribution, and full metadata with a 1200×630 OG image. `NEXT_PUBLIC_SITE_URL` supplies the canonical/social origin. |
 | 2026-12-22 | Mobile verify-email screen wraps its form in `KeyboardAvoidingView` + keyboard-aware `ScrollView` (handled taps, dismiss on drag, iOS inset adjustment). `OtpSlots` gains a `focused` state so the first circle is active only while the input is focused, and the form autofocuses on arrival with automatic submission at the sixth digit. §10. |
 | 2026-12-22 | `Calendar` picks a fixed two-day rental window in one tap: tapping a day immediately selects that day and the next (`{ start: tapped, end: tapped + 1 }`), rolling month ends forward (30 Jun → 1 Jul). Every tap starts a fresh two-day window instead of start-then-end. A blocked next day refuses the tap (`onRangeBlocked`/`onBlockedPress`) rather than creating an invalid range. Day cells animate selection with a UI-thread scale pop (reduced-motion aware), the interior of a chosen range is tinted, and dates use local calendar keys rather than UTC `toISOString` so IST no longer shifts a day. `Calendar` gains `selectionMode="single"` for the filter's single-date picker. Rent dates opens with no pre-selected dates; filter and rent use local `todayIsoDay`. §9. |
 | 2026-12-15 | `Calendar` blocked/booked days are visually grayed out with a `bg-muted` disc and struck-through `muted-foreground` label instead of the normal `bg-accent` disc. They remain tappable and never change the range: `Calendar` gains `onBlockedPress`, which the rent dates screen wires to an error toast ("This date is already booked") and the listing availability screen uses to unblock a day. Past days stay disabled. |

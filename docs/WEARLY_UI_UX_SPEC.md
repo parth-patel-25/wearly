@@ -1,7 +1,7 @@
 # Wearly — UI/UX build specification
 
 Status: approved product specification · Source: original brief, normalised
-Last updated: 2026-09-29
+Last updated: 2026-12-28
 
 This is the **product** spec: what Wearly should feel like and which screens
 exist. It is deliberately separate from `DESIGN_SYSTEM.md`, which is the
@@ -635,6 +635,61 @@ tomorrow at 5 PM", not a home address. Meetup text names the public place and
 area only. Payment notifications are not sent while payments are a placeholder.
 Chat notifications are out of scope until chat exists.
 
+### 7.13 Web marketing landing page (2026-12-28)
+
+The web root `/` is Wearly's public marketing landing page
+(`apps/web/src/features/marketing`), separate from the auth/admin app.
+`/sign-in` and `/admin` are unchanged; the root no longer redirects to sign-in
+and `/sign-in` still redirects a signed-in visitor to `/admin`.
+
+It sells the same product the app ships — no invented features, statistics,
+reviews, ratings or fake screenshots.
+
+**Sections, in order:**
+
+1. **Navigation** — Wearly lockup, anchor links (How it works, Occasions, The
+   app) and a Google Play CTA. Collapses to a menu on mobile.
+2. **Editorial hero** — the `WEAR / RENT / REPEAT` tagline, a headline about
+   dressing for the occasion without owning the whole wardrobe, a Google Play
+   primary action and a "See how it works" anchor. A red-gown editorial
+   photograph leads the composition.
+3. **"More occasions. Less wardrobe clutter."** — the product thesis: buying a
+   new outfit for every invitation costs money, space and waste; rent the piece
+   for the day and hand it back.
+4. **How it works** — three steps that match the shipped rental flow: find the
+   piece; choose a two-day rental window and agree on a public meetup; wear it
+   and return it in person.
+5. **Explore occasions** — Weddings, Engagements, Parties, Celebrations and
+   Special occasions, each with an editorial photograph and one line.
+6. **The app** — the real onboarding artwork and copy from the mobile app
+   (`onboarding-hero-girl.png`, "Get Ready For Fashion With Your Own Style",
+   `WEAR / RENT / REPEAT`) beside shipped product truths: search and filters, a
+   two-day calendar window picked in one tap, and in-person handover and
+   return. Framed as an app preview, never as a fabricated screenshot or fake
+   listing.
+7. **Final CTA** — Google Play download:
+   `https://play.google.com/store/apps/details?id=com.parthpatel25.wearly`.
+8. **Footer** — Wearly mark and tagline, minimal anchor navigation, the Google
+   Play link and "A product by Timetrix" as plain text. Privacy, terms, support
+   contact and a Timetrix link appear only when real destinations exist; none
+   are invented.
+
+**Visual direction.** Editorial fashion-premium inside the existing design
+system: photography-led, asymmetric desktop grids, generous whitespace,
+neutral sheets with restrained rose accents. No gradients, glassmorphism,
+floating-card clutter or invented screens. Every colour, type step, radius and
+spacing value comes from existing tokens; new photography lives under
+`apps/web/public/marketing/`.
+
+**Motion.** Subtle Framer Motion scroll reveals and hover photography, plus
+smooth in-page scrolling. Everything respects `prefers-reduced-motion` and
+content never depends on animation to be readable.
+
+**SEO and social.** Title, description, Open Graph, Twitter card, canonical and
+a 1200×630 social image, plus honest `MobileApplication` JSON-LD pointing at
+the Google Play listing. Social/canonical URLs resolve from
+`NEXT_PUBLIC_SITE_URL`, falling back to localhost in development.
+
 ### 7.11 Empty states
 
 No blank screens, ever.
@@ -748,6 +803,7 @@ Recorded so the next contributor can tell an intentional choice from a mistake.
 
 | Date | Change |
 | --- | --- |
+| 2026-12-28 | Web root `/` becomes the public marketing landing page (§7.13): editorial hero, "More occasions. Less wardrobe clutter.", three-step how-it-works, Explore occasions (Weddings, Engagements, Parties, Celebrations, Special occasions), an honest app preview built from the real onboarding artwork and shipped capabilities, Google Play CTA and Timetrix attribution footer. Auth stays on `/sign-in` and `/admin`. |
 | 2026-12-22 | Mobile email verification becomes hands-free after sign-up: the code screen autofocuses its hidden input so the keyboard opens and the first slot is active on arrival, auto-submits once the sixth digit is entered, and — with Better Auth `autoSignInAfterVerification` — the verified account is signed in directly. Navigation to Home is gated on the shared session store reporting authenticated (`useVerifyCompletion` polls refetch while showing "Signing you in…"), so the guest Profile UI never flashes; a timeout shows an inline failure with retry and Go to Log In. §6.1. |
 | 2026-11-26 | Notifications added as §7.12: server-backed inbox at `/notifications` (Home bell, unread badge), settings at `/settings/notifications`, and an explain-first permission primer after the first rental request. Deep links always open the referenced booking or item; copy never carries an address, payment detail, or message content. Chat and live payment notifications stay out of scope. |
 | 2026-11-24 | Favourites confirm every completed toggle (§7.10): saving shows the success tone ("Saved — it'll be waiting in your profile", or "Saved on this device — sign in to keep it with you" as a guest), removing shows the information tone, and a failed write reverts the optimistic heart with the error tone. Copy lives in `features/favourites/lib/favourites-copy.ts`. |

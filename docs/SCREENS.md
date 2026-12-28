@@ -266,8 +266,20 @@ Auth wiring and the admin surface live in the web app (see
 
 **Entry + showcase:**
 
-- [x] Root `/` — auth gate: no session cookie → redirect `/sign-in`; session
-  cookie → redirect `/admin` (role still enforced by the admin shell)
+- [x] Root `/` — public marketing landing page
+  (`apps/web/src/features/marketing`, `WEARLY_UI_UX_SPEC.md` §7.13): sticky
+  navigation with mobile menu; editorial red-gown hero with `WEAR / RENT /
+  REPEAT`, headline, Play Store CTA and "See how it works"; "More occasions.
+  Less wardrobe clutter."; three-step how it works; Explore occasions
+  (Weddings, Engagements, Parties, Celebrations, Special occasions); app
+  preview using the real onboarding artwork/copy and shipped capabilities;
+  final Google Play CTA; footer with minimal nav and "A product by Timetrix"
+  plain text. No Privacy/Terms/contact/Timetrix links until real destinations
+  exist. Metadata, Open Graph/Twitter card, 1200×630 OG image and
+  `MobileApplication` JSON-LD.
+- [x] Auth gate — no longer on `/`: `/sign-in` sends a signed-in visitor to
+  `/admin` and `hasSessionCookie()`/`RequireSignedOut` still guard the auth
+  screens
 - [x] `/design-system` — showcase page (hero, featured pieces, how-it-works);
   theme toggle in the header
 - [x] `/design-system/tokens` — token reference (colours, foundations,
