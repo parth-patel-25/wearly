@@ -274,10 +274,13 @@ Auth wiring and the admin surface live in the web app (see
   deserves one dress. Not one more."; inverted ink band with "Three steps, one
   handover." on a route line with the idle bead; editorial lookbook for
   Weddings, Engagements, Parties, Celebrations and Special occasions; app panel
-  using the real onboarding artwork/copy and shipped capabilities; rose closing
-  band "Wear. Rent. Repeat." with Google Play CTA; footer with minimal nav and
-  "A product by Timetrix" plain text. No Privacy/Terms/contact/Timetrix links
-  until real destinations exist. Metadata, Open Graph/Twitter card, 1200×630 OG
+  using the real onboarding artwork/copy and shipped capabilities; a studio
+  showcase for Timetrix (maker) and CiertoLab (partner studio) with real
+  landing-page hero previews; rose closing band "Wear. Rent. Repeat." with
+  Google Play CTA; footer with minimal nav, a studio credits row (Timetrix as
+  maker, CiertoLab as partner studio, with outbound links) and the Google Play
+  link. No Privacy/Terms/contact links until real destinations exist. Metadata,
+  Open Graph/Twitter card, 1200×630 OG
   image, `MobileApplication` JSON-LD, `robots.txt`, `sitemap.xml` and SVG
   favicon.
 - [x] 404 — designed `not-found` page in the landing voice ("This page has

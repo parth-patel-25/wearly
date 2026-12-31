@@ -70,7 +70,7 @@ is the only family loaded. No new weight is introduced.
   closing band full-width with generous padding. Sections never use the same
   padding by accident.
 - Section stops read `01 The idea`, `02 The handover`, `03 The invitations`,
-  `04 The app` in mono, like stops on one route.
+  `04 The app`, `05 The studios` in mono, like stops on one route.
 
 ### Shape, surface, color roles
 
@@ -166,8 +166,9 @@ line (md and up); all tap targets stay at least 44px.
   meetup. No delivery, payment, ratings, counts or reviews.
 - Real onboarding artwork and copy, captioned "From the Wearly app". No fake
   device frames or listings.
-- One outbound product link: the Google Play listing. No Privacy, Terms,
-  contact or Timetrix links. "A product by Timetrix" stays plain text.
+- One outbound product link: the Google Play listing. The studio showcase and
+  footer studio row also link Timetrix (maker) and CiertoLab (partner studio)
+  without turning the page into an ad. No Privacy, Terms or contact links.
 - No em or en dashes in visible text; no filler verbs; no repeated sentences.
 
 ## Access and performance

@@ -7,6 +7,7 @@ import { SiteFooter } from "./components/site-footer";
 import { SiteHeader } from "./components/site-header";
 import { SmoothAnchors } from "./components/smooth-anchors";
 import { StatementSection } from "./components/statement-section";
+import { StudiosSection } from "./components/studios-section";
 import { getMobileApplicationJsonLd, getSiteUrl } from "./lib/seo";
 
 export function MarketingLandingPage() {
@@ -31,6 +32,7 @@ export function MarketingLandingPage() {
           <HowItWorks />
           <OccasionsSection />
           <AppShowcase />
+          <StudiosSection />
           <FinalCta />
         </main>
         <SiteFooter />

@@ -677,16 +677,28 @@ handed back. Full system record: `DESIGN.md` at the repository root.
    two-day calendar window picked in one tap, and in-person handover and
    return. Framed as an editorial panel, never as a fabricated screenshot or
    fake listing.
-7. **Final CTA (rose band)** — poster line "Wear. Rent. Repeat." with the
+7. **Studio showcase** — after the app panel, a quiet editorial section for
+   the studios behind the product: Timetrix (maker of Wearly, "Simple mobile &
+   web applications") and CiertoLab (partner studio, "We design, build and run
+   software"). Each studio gets its real landing-page hero capture
+   (`/marketing/studios-timetrix.webp`, `/marketing/studios-ciertolab.webp`)
+   in a clean rounded card, a role label, one-line pitch and outbound link
+   (`https://www.timetrix.in/`, `https://www.ciertolab.in/`, new tab with
+   `rel="noopener noreferrer"`).
+8. **Final CTA (rose band)** — poster line "Wear. Rent. Repeat." with the
    Google Play action ("Get Wearly on Google Play",
    `https://play.google.com/store/apps/details?id=com.parthpatel25.wearly`).
    That listing remains the sole outbound product link.
-8. **Footer** — Wearly lockup, one-line description, tagline, anchor
-   navigation and the Google Play link. "A product by Timetrix" is plain text
-   on the bottom bar. Privacy, terms, support contact and a Timetrix link
+9. **Footer** — Wearly lockup, one-line description, tagline, anchor
+   navigation and the Google Play link. A studio credits row sits below the
+   navigation: Wearly is made by Timetrix, and our partner studio CiertoLab
+   designs, builds and runs web, mobile, SaaS and AI software. Both studios are
+   quiet outbound links (`https://www.timetrix.in/`,
+   `https://www.ciertolab.in/`, new tab with `rel="noopener noreferrer"`). The
+   bottom bar carries only the copyright. Privacy, terms and support contact
    appear only when real destinations exist; none are invented.
-9. **404** — designed `not-found` page in the same voice: "This page has
-   already been handed back." with a way home.
+10. **404** — designed `not-found` page in the same voice: "This page has
+    already been handed back." with a way home.
 
 **Visual direction.** Editorial fashion-premium inside the existing design
 system: warm paper, soft rose-grey sheets, one inverted ink band and one rose
@@ -821,6 +833,7 @@ Recorded so the next contributor can tell an intentional choice from a mistake.
 
 | Date | Change |
 | --- | --- |
+| 2026-12-31 | Marketing page adds a studio showcase after the app panel with real Timetrix and CiertoLab landing hero previews, plus the footer studio credits row. |
 | 2026-12-28 | Web root `/` becomes the public marketing landing page (§7.13): editorial hero, "More occasions. Less wardrobe clutter.", three-step how-it-works, Explore occasions (Weddings, Engagements, Parties, Celebrations, Special occasions), an honest app preview built from the real onboarding artwork and shipped capabilities, Google Play CTA and Timetrix attribution footer. Auth stays on `/sign-in` and `/admin`. |
 | 2026-12-22 | Mobile email verification becomes hands-free after sign-up: the code screen autofocuses its hidden input so the keyboard opens and the first slot is active on arrival, auto-submits once the sixth digit is entered, and — with Better Auth `autoSignInAfterVerification` — the verified account is signed in directly. Navigation to Home is gated on the shared session store reporting authenticated (`useVerifyCompletion` polls refetch while showing "Signing you in…"), so the guest Profile UI never flashes; a timeout shows an inline failure with retry and Go to Log In. §6.1. |
 | 2026-11-26 | Notifications added as §7.12: server-backed inbox at `/notifications` (Home bell, unread badge), settings at `/settings/notifications`, and an explain-first permission primer after the first rental request. Deep links always open the referenced booking or item; copy never carries an address, payment detail, or message content. Chat and live payment notifications stay out of scope. |

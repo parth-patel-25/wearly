@@ -1,5 +1,5 @@
 import { ArrowUpRight } from "lucide-react";
-import { NAV_LINKS, PLAY_STORE_URL } from "../lib/content";
+import { NAV_LINKS, PLAY_STORE_URL, STUDIOS } from "../lib/content";
 import { MarketingWordmark } from "./marketing-wordmark";
 
 const FOOTER_LINK_CLASS =
@@ -51,9 +51,39 @@ export function SiteFooter() {
       </div>
 
       <div className="border-border border-t">
-        <div className="mx-auto flex w-full max-w-7xl flex-col gap-2 px-page-inline py-6 text-caption text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+        <div className="mx-auto grid w-full max-w-7xl gap-6 px-page-inline py-10 md:grid-cols-12 md:items-end">
+          <div className="flex max-w-xl flex-col gap-2 md:col-span-7">
+            <p className="font-mono text-caption text-muted-foreground uppercase tracking-wide">
+              Studios
+            </p>
+            <p className="text-body-sm text-muted-foreground">
+              Wearly is made by Timetrix. Have a product in mind? Our partner
+              studio CiertoLab designs, builds and runs web, mobile, SaaS and AI
+              software.
+            </p>
+          </div>
+          <ul className="flex flex-col gap-1 sm:flex-row sm:gap-6 md:col-span-5 md:justify-end">
+            {STUDIOS.map((studio) => (
+              <li key={studio.href}>
+                <a
+                  className={FOOTER_LINK_CLASS}
+                  href={studio.href}
+                  rel="noopener noreferrer"
+                  target="_blank"
+                >
+                  {studio.label}
+                  <ArrowUpRight aria-hidden="true" className="ml-2 size-4" />
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      <div className="border-border border-t">
+        <div className="mx-auto w-full max-w-7xl px-page-inline py-6 text-caption text-muted-foreground">
           <p>© {year} Wearly</p>
-          <p>A product by Timetrix</p>
         </div>
       </div>
     </footer>

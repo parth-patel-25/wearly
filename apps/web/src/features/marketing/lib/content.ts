@@ -17,9 +17,37 @@ export const SECTION_STOPS = {
   handover: "02 / The handover",
   idea: "01 / The idea",
   invitations: "03 / The invitations",
+  studios: "05 / The studios",
 } as const;
 
 export const HERO_FACTS = ["Two-day rental window", "Public meetup"] as const;
+
+export const STUDIOS = [
+  {
+    alt: "Timetrix landing page hero reading We build simple mobile and web applications",
+    description:
+      "Straightforward, user-friendly digital products that solve real problems without unnecessary complexity.",
+    eyebrow: "05 / The maker",
+    href: "https://www.timetrix.in/",
+    image: "/marketing/studios-timetrix.webp",
+    label: "Timetrix",
+    role: "Maker of Wearly",
+    services: ["Mobile apps", "Web apps", "Product design"],
+    tagline: "Simple mobile & web applications.",
+  },
+  {
+    alt: "CiertoLab landing page hero reading We design, build and run software, with mobile app previews",
+    description:
+      "One senior team for design, web apps, mobile apps, AI features, automation and cloud.",
+    eyebrow: "06 / The partner studio",
+    href: "https://www.ciertolab.in/",
+    image: "/marketing/studios-ciertolab.webp",
+    label: "CiertoLab",
+    role: "Partner studio",
+    services: ["Web & mobile", "AI & automation", "Cloud & DevOps"],
+    tagline: "We design, build and run software.",
+  },
+] as const;
 
 export const STATEMENT_POINTS = [
   {
