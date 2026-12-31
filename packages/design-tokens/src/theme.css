@@ -112,6 +112,25 @@
 
   /* Semantic steps. The `--line-height` / `--font-weight` / `--letter-spacing`
      suffixes are the Tailwind v4 convention for bundled companions. */
+  /* Editorial display steps (web marketing only). */
+  --text-editorial: var(--wearly-text-editorial);
+  --text-editorial--line-height: var(--wearly-text-editorial--line-height);
+  --text-editorial--font-weight: var(--wearly-text-editorial--font-weight);
+  --text-editorial--letter-spacing: var(
+    --wearly-text-editorial--letter-spacing
+  );
+
+  --text-editorial-md: var(--wearly-text-editorial-md);
+  --text-editorial-md--line-height: var(
+    --wearly-text-editorial-md--line-height
+  );
+  --text-editorial-md--font-weight: var(
+    --wearly-text-editorial-md--font-weight
+  );
+  --text-editorial-md--letter-spacing: var(
+    --wearly-text-editorial-md--letter-spacing
+  );
+
   --text-display: var(--wearly-text-display);
   --text-display--line-height: var(--wearly-text-display--line-height);
   --text-display--font-weight: var(--wearly-text-display--font-weight);

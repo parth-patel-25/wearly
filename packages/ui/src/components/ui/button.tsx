@@ -1,8 +1,22 @@
 import { cva, type VariantProps } from "class-variance-authority"
-import { cn } from "cn"
+import { createCn } from "cn/config"
 import { Loader2 } from "lucide-react"
 import * as React from "react"
 import { Slot } from "radix-ui"
+
+/**
+ * `cn` groups every `text-*` utility as one font-size/colour bucket by default,
+ * so Wearly's semantic type tokens (`text-button`, `text-button-lg`, ...) were
+ * being dropped whenever a button variant added a text colour. Register the
+ * custom sizes here so both survive.
+ */
+const cn = createCn({
+  extend: {
+    classGroups: {
+      "font-size": [{ text: ["button", "button-sm", "button-lg"] }],
+    },
+  },
+})
 
 /**
  * Wearly buttons are pill-shaped, generously sized, and barely animated.

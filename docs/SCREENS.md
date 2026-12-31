@@ -267,16 +267,21 @@ Auth wiring and the admin surface live in the web app (see
 **Entry + showcase:**
 
 - [x] Root `/` — public marketing landing page
-  (`apps/web/src/features/marketing`, `WEARLY_UI_UX_SPEC.md` §7.13): sticky
-  navigation with mobile menu; editorial red-gown hero with `WEAR / RENT /
-  REPEAT`, headline, Play Store CTA and "See how it works"; "More occasions.
-  Less wardrobe clutter."; three-step how it works; Explore occasions
-  (Weddings, Engagements, Parties, Celebrations, Special occasions); app
-  preview using the real onboarding artwork/copy and shipped capabilities;
-  final Google Play CTA; footer with minimal nav and "A product by Timetrix"
-  plain text. No Privacy/Terms/contact/Timetrix links until real destinations
-  exist. Metadata, Open Graph/Twitter card, 1200×630 OG image and
-  `MobileApplication` JSON-LD.
+  (`apps/web/src/features/marketing`, `WEARLY_UI_UX_SPEC.md` §7.13, `DESIGN.md`):
+  "the handover" concept. Skip link, sticky hairline navigation with mobile
+  menu, poster hero ("Wear it out. / Hand it back.") with two portraits, a
+  rose bead on a hairline and the two-day/in-person facts strip; "One night
+  deserves one dress. Not one more."; inverted ink band with "Three steps, one
+  handover." on a route line with the idle bead; editorial lookbook for
+  Weddings, Engagements, Parties, Celebrations and Special occasions; app panel
+  using the real onboarding artwork/copy and shipped capabilities; rose closing
+  band "Wear. Rent. Repeat." with Google Play CTA; footer with minimal nav and
+  "A product by Timetrix" plain text. No Privacy/Terms/contact/Timetrix links
+  until real destinations exist. Metadata, Open Graph/Twitter card, 1200×630 OG
+  image, `MobileApplication` JSON-LD, `robots.txt`, `sitemap.xml` and SVG
+  favicon.
+- [x] 404 — designed `not-found` page in the landing voice ("This page has
+  already been handed back.") with a way back to `/`.
 - [x] Auth gate — no longer on `/`: `/sign-in` sends a signed-in visitor to
   `/admin` and `hasSessionCookie()`/`RequireSignedOut` still guard the auth
   screens

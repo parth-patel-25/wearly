@@ -50,6 +50,19 @@
  */
 @layer theme {
   :root {
+    /* Editorial display steps. Web marketing only: poster headlines at the top
+       of the public landing page. Deliberately no native counterpart (the
+       product app does not use poster-scale type). */
+    --wearly-text-editorial: clamp(2.75rem, 1.2rem + 6.6vw, 8rem);
+    --wearly-text-editorial--line-height: 0.92;
+    --wearly-text-editorial--font-weight: var(--wearly-weight-medium);
+    --wearly-text-editorial--letter-spacing: -0.045em;
+
+    --wearly-text-editorial-md: clamp(2.25rem, 1.6rem + 2.8vw, 4.25rem);
+    --wearly-text-editorial-md--line-height: 0.98;
+    --wearly-text-editorial-md--font-weight: var(--wearly-weight-medium);
+    --wearly-text-editorial-md--letter-spacing: -0.035em;
+
     --wearly-text-display: clamp(2.25rem, 1.9rem + 1.75vw, 2.75rem);
     --wearly-text-display--line-height: var(--wearly-leading-tight);
     --wearly-text-display--font-weight: var(--wearly-weight-medium);

@@ -13,9 +13,9 @@ interface RevealProps {
 }
 
 /**
- * Subtle scroll reveal. `data-reveal` lets CSS keep content visible when
- * reduced motion is requested or scripts are unavailable, so motion is never
- * the only thing that makes content readable.
+ * Small scroll settle for headings and media. `data-reveal` lets CSS keep
+ * content visible when reduced motion is requested or scripts are unavailable,
+ * so motion is never the only thing that makes content readable.
  */
 export function Reveal({ children, className, delay = 0 }: RevealProps) {
   const reduceMotion = useReducedMotion();
@@ -24,10 +24,10 @@ export function Reveal({ children, className, delay = 0 }: RevealProps) {
     <motion.div
       className={cn(className)}
       data-reveal=""
-      initial={reduceMotion ? false : { opacity: 0, y: 20 }}
+      initial={reduceMotion ? false : { opacity: 0, y: 18 }}
       transition={{
         delay: reduceMotion ? 0 : delay,
-        duration: DURATION,
+        duration: DURATION.base,
         ease: EASE_OUT,
       }}
       viewport={{ amount: 0.2, once: true }}

@@ -62,13 +62,8 @@
     -webkit-text-size-adjust: 100%;
   }
 
-  /* Smooth in-page anchor scrolling only when motion is welcome; the
-     reduced-motion block below forces `auto` otherwise. */
-  @media (prefers-reduced-motion: no-preference) {
-    html {
-      scroll-behavior: smooth;
-    }
-  }
+  /* Anchor scrolling is handled by SmoothAnchors on click, not globally, so
+     keyboard focus and programmatic scrolling stay instant. */
 
   body {
     font-family: var(--wearly-font-sans);
@@ -114,6 +109,32 @@
     opacity: 1 !important;
     transform: none !important;
   }
+}
+
+/* Keyboard-only skip link: off screen until focused, then a rose pill over the
+   header. Uses the same focus ring as every other control. */
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 50;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 1.25rem;
+  font-size: var(--wearly-text-button);
+  font-weight: var(--wearly-text-button--font-weight);
+  line-height: var(--wearly-text-button--line-height);
+  color: var(--wearly-primary-foreground);
+  background-color: var(--wearly-primary);
+  border-radius: var(--wearly-radius-button);
+  transform: translateY(-200%);
+}
+
+.skip-link:focus-visible {
+  outline: 2px solid var(--wearly-ring);
+  outline-offset: 2px;
+  transform: translateY(0);
 }
 
 @layer utilities {

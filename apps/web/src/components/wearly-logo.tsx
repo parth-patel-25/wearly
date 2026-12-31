@@ -36,8 +36,7 @@ export function WearlyLogo({ className, href, size = "sm" }: WearlyLogoProps) {
         width={2048}
       />
       <Image
-        alt=""
-        aria-hidden="true"
+        alt="Wearly"
         className={cn("hidden w-auto dark:block", MARK_HEIGHT[size])}
         height={1162}
         src="/brand/wearly-flow-mark-dark.svg"

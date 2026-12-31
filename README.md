@@ -83,10 +83,12 @@ http://localhost:3000/design-system   token + component showcase
 ```
 
 The root `/` is Wearly's public marketing landing page
-(`apps/web/src/features/marketing`): editorial hero, occasions, how it works,
-app preview and the Google Play download link. Auth and admin live unchanged
-under `/sign-in` and `/admin`; the root no longer redirects to sign-in, and
-`/sign-in` still sends a signed-in visitor to `/admin`.
+(`apps/web/src/features/marketing`, concept and system in `DESIGN.md`): a
+poster hero, the idea, the three-stop handover route, an editorial occasions
+lookbook, the real onboarding app panel, the rose closing CTA and the Google
+Play download link. Auth and admin live unchanged under `/sign-in` and
+`/admin`; the root no longer redirects to sign-in, and `/sign-in` still sends a
+signed-in visitor to `/admin`.
 
 Individual apps:
 

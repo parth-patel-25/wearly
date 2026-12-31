@@ -5,6 +5,7 @@ import { HowItWorks } from "./components/how-it-works";
 import { OccasionsSection } from "./components/occasions-section";
 import { SiteFooter } from "./components/site-footer";
 import { SiteHeader } from "./components/site-header";
+import { SmoothAnchors } from "./components/smooth-anchors";
 import { StatementSection } from "./components/statement-section";
 import { getMobileApplicationJsonLd, getSiteUrl } from "./lib/seo";
 
@@ -18,9 +19,13 @@ export function MarketingLandingPage() {
   return (
     <>
       <script type="application/ld+json">{jsonLd}</script>
+      <SmoothAnchors />
       <div className="flex min-h-dvh flex-col bg-background">
+        <a className="skip-link" href="#main-content">
+          Skip to content
+        </a>
         <SiteHeader />
-        <main className="flex-1">
+        <main className="flex-1" id="main-content">
           <HeroSection />
           <StatementSection />
           <HowItWorks />

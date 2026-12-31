@@ -645,50 +645,68 @@ and `/sign-in` still redirects a signed-in visitor to `/admin`.
 It sells the same product the app ships — no invented features, statistics,
 reviews, ratings or fake screenshots.
 
+**Concept: the handover.** The page is one piece of clothing passing from one
+person to the next: two portraits joined by a travelling rose bead, three real
+steps set on one handover route, and a 404 that says the page has already been
+handed back. Full system record: `DESIGN.md` at the repository root.
+
 **Sections, in order:**
 
-1. **Navigation** — Wearly lockup, anchor links (How it works, Occasions, The
-   app) and a Google Play CTA. Collapses to a menu on mobile.
-2. **Editorial hero** — the `WEAR / RENT / REPEAT` tagline, a headline about
-   dressing for the occasion without owning the whole wardrobe, a Google Play
-   primary action and a "See how it works" anchor. A red-gown editorial
-   photograph leads the composition.
-3. **"More occasions. Less wardrobe clutter."** — the product thesis: buying a
-   new outfit for every invitation costs money, space and waste; rent the piece
-   for the day and hand it back.
-4. **How it works** — three steps that match the shipped rental flow: find the
-   piece; choose a two-day rental window and agree on a public meetup; wear it
-   and return it in person.
-5. **Explore occasions** — Weddings, Engagements, Parties, Celebrations and
-   Special occasions, each with an editorial photograph and one line.
+1. **Navigation** — sticky hairline header with the Wearly lockup, anchor links
+   (How it works, Occasions, The app) and a Google Play CTA. Collapses to an
+   accessible menu on mobile; skip link precedes it to `#main-content`.
+2. **Poster hero** — mono meta line, oversized "Wear it out. / Hand it back."
+   headline, a short honest description (two-day rental, public meetup), the
+   Google Play primary action and a "See how it works" anchor. A red-gown
+   portrait and a peach-dress portrait sit in an asymmetric pair above a
+   hairline with the travelling rose bead; a facts strip states the two-day
+   window and in-person meetup.
+3. **The idea** — maroon floral gown beside "One night deserves one dress. Not
+   one more." with copy about cost, space and single-wear pieces, plus two
+   definitions: for the occasion, for the wardrobe.
+4. **How it works (inverted ink band)** — "Three steps, one handover." on the
+   route line: find the piece (browse by occasion, search, filter, favourites);
+   book a two-day window and agree on a public meetup; wear it and hand it back
+   in person. The rose bead travels the line as the idle state.
+5. **Explore occasions** — editorial lookbook for Weddings, Engagements,
+   Parties, Celebrations and Special occasions, each with a real photograph,
+   an index and one line.
 6. **The app** — the real onboarding artwork and copy from the mobile app
-   (`onboarding-hero-girl.png`, "Get Ready For Fashion With Your Own Style",
+   ("Get Ready For Fashion With Your Own Style", "From the Wearly app",
    `WEAR / RENT / REPEAT`) beside shipped product truths: search and filters, a
    two-day calendar window picked in one tap, and in-person handover and
-   return. Framed as an app preview, never as a fabricated screenshot or fake
-   listing.
-7. **Final CTA** — Google Play download:
-   `https://play.google.com/store/apps/details?id=com.parthpatel25.wearly`.
-8. **Footer** — Wearly mark and tagline, minimal anchor navigation, the Google
-   Play link and "A product by Timetrix" as plain text. Privacy, terms, support
-   contact and a Timetrix link appear only when real destinations exist; none
-   are invented.
+   return. Framed as an editorial panel, never as a fabricated screenshot or
+   fake listing.
+7. **Final CTA (rose band)** — poster line "Wear. Rent. Repeat." with the
+   Google Play action ("Get Wearly on Google Play",
+   `https://play.google.com/store/apps/details?id=com.parthpatel25.wearly`).
+   That listing remains the sole outbound product link.
+8. **Footer** — Wearly lockup, one-line description, tagline, anchor
+   navigation and the Google Play link. "A product by Timetrix" is plain text
+   on the bottom bar. Privacy, terms, support contact and a Timetrix link
+   appear only when real destinations exist; none are invented.
+9. **404** — designed `not-found` page in the same voice: "This page has
+   already been handed back." with a way home.
 
 **Visual direction.** Editorial fashion-premium inside the existing design
-system: photography-led, asymmetric desktop grids, generous whitespace,
-neutral sheets with restrained rose accents. No gradients, glassmorphism,
-floating-card clutter or invented screens. Every colour, type step, radius and
-spacing value comes from existing tokens; new photography lives under
-`apps/web/public/marketing/`.
+system: warm paper, soft rose-grey sheets, one inverted ink band and one rose
+closing band, photography-led asymmetric grids, and restrained rose accents.
+Display type uses the fluid Satoshi 500 editorial tokens (`text-editorial`,
+`text-editorial-md`); mono labels mark the route stops. No gradients,
+glassmorphism, floating-card clutter or invented screens. Every colour, radius
+and spacing value comes from existing tokens; new photography, if any, lives
+under `apps/web/public/marketing/`.
 
-**Motion.** Subtle Framer Motion scroll reveals and hover photography, plus
-smooth in-page scrolling. Everything respects `prefers-reduced-motion` and
-content never depends on animation to be readable.
+**Motion.** Framer Motion is the single engine; no added animation library and
+no scroll hijack. One ease-out family; intro and scroll reveals settle once;
+the travelling bead is the only idle motion and is omitted under reduced
+motion; primary hover responses include motion, not colour alone.
 
 **SEO and social.** Title, description, Open Graph, Twitter card, canonical and
 a 1200×630 social image, plus honest `MobileApplication` JSON-LD pointing at
 the Google Play listing. Social/canonical URLs resolve from
-`NEXT_PUBLIC_SITE_URL`, falling back to localhost in development.
+`NEXT_PUBLIC_SITE_URL`, falling back to localhost in development. `/robots.txt`,
+`/sitemap.xml` and an SVG favicon ship with the app shell.
 
 ### 7.11 Empty states
 

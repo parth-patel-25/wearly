@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import { MarketingLandingPage } from "@/features/marketing";
-import { SITE_DESCRIPTION } from "@/features/marketing/lib/content";
+import { SITE_DESCRIPTION, SITE_TITLE } from "@/features/marketing/lib/content";
 import { getSiteUrl } from "@/features/marketing/lib/seo";
 
-const SITE_TITLE = "Wearly — Wear / Rent / Repeat";
 const SOCIAL_IMAGE = "/marketing/og-wearly.jpg";
 const SOCIAL_IMAGE_ALT =
-  "Wearly — dressed for the occasion, without the wardrobe.";
+  "Wearly: occasion wear for the night, handed back after.";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },

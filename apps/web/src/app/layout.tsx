@@ -4,7 +4,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   description:
-    "Wearly — rent designer clothing from people near you. A clothing rental marketplace.",
+    "Wearly: occasion wear rental from people near you. Pick a two-day window, meet in person, and hand it back.",
   title: {
     default: "Wearly",
     template: "%s · Wearly",
