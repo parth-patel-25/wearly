@@ -975,6 +975,12 @@ display steps, and rose stays an accent.
   meaningful photography and empty alt on decorative marks. The mobile menu
   exposes `aria-expanded` / `aria-controls` and closes on Escape and link
   activation. Decorative route lines and beads are `aria-hidden`.
+- **Delivery and images.** `/` is forced static (SSG) at build time with no
+  revalidation, so the marketing HTML is pre-rendered and served from the CDN.
+  Next image optimisation advertises AVIF/WebP. The two studio previews are
+  already small static WebP files, so they skip the optimiser, load eagerly at
+  low priority (warming the cache without competing with the hero) and paint
+  through an inline blur placeholder.
 - **SEO and routes.** Server-rendered metadata: title, description, Open Graph,
   Twitter card, canonical and a 1200×630 image, plus `MobileApplication` JSON-LD
   with the Google Play URL. Canonical/OG origins read `NEXT_PUBLIC_SITE_URL`
@@ -1145,6 +1151,7 @@ Never introduce a second styling system, and never add a component library.
 
 | Date | Change |
 | --- | --- |
+| 2027-01-01 | Marketing `/` is forced SSG (`force-static`, no revalidation) and Next images advertise AVIF/WebP. The Timetrix and CiertoLab studio previews bypass the image optimizer (`unoptimized`), load eagerly with `fetchPriority="low"` so they never compete with the hero, and fade in from inline blur placeholders. §10B. |
 | 2026-12-28 | Recreated the `/` marketing landing page around "the handover" concept (`DESIGN.md`): poster-scale `text-editorial` / `text-editorial-md` tokens (Satoshi 500, web only), inverted handover route band with an idle rose bead, editorial lookbook, real onboarding app panel, primary hover motion, skip link, designed 404, `robots.ts`, `sitemap.ts` and SVG favicon. Still tokens only, honest shipped-only content, Google Play as the sole outbound link, Timetrix plain text. §4, §10B. |
 | 2026-12-28 | `Button` merges classes with Wearly's custom button text sizes registered as font sizes in `cn/config`, so `text-button*` and colour utilities both survive. `WearlyLogo` names the dark mark too, and the marketing route uses one continuous desktop line with `SmoothAnchors` handling click-only smooth scroll. §9, §10B. |
 | 2026-12-28 | New `apps/web` public marketing landing page at `/` (§10B): editorial sections built only from existing tokens, Framer Motion reveals/hover with reduced-motion fallbacks, real mobile onboarding artwork in the app preview (no fabricated screenshots), Google Play CTA, Timetrix plain-text attribution, and full metadata with a 1200×630 OG image. `NEXT_PUBLIC_SITE_URL` supplies the canonical/social origin. |
