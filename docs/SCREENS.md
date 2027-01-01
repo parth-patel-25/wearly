@@ -266,8 +266,28 @@ Auth wiring and the admin surface live in the web app (see
 
 **Entry + showcase:**
 
-- [x] Root `/` — auth gate: no session cookie → redirect `/sign-in`; session
-  cookie → redirect `/admin` (role still enforced by the admin shell)
+- [x] Root `/` — public marketing landing page
+  (`apps/web/src/features/marketing`, `WEARLY_UI_UX_SPEC.md` §7.13, `DESIGN.md`):
+  "the handover" concept. Skip link, sticky hairline navigation with mobile
+  menu, poster hero ("Wear it out. / Hand it back.") with two portraits, a
+  rose bead on a hairline and the two-day/in-person facts strip; "One night
+  deserves one dress. Not one more."; inverted ink band with "Three steps, one
+  handover." on a route line with the idle bead; editorial lookbook for
+  Weddings, Engagements, Parties, Celebrations and Special occasions; app panel
+  using the real onboarding artwork/copy and shipped capabilities; a studio
+  showcase for Timetrix (maker) and CiertoLab (partner studio) with real
+  landing-page hero previews; rose closing band "Wear. Rent. Repeat." with
+  Google Play CTA; footer with minimal nav, a studio credits row (Timetrix as
+  maker, CiertoLab as partner studio, with outbound links) and the Google Play
+  link. No Privacy/Terms/contact links until real destinations exist. Metadata,
+  Open Graph/Twitter card, 1200×630 OG
+  image, `MobileApplication` JSON-LD, `robots.txt`, `sitemap.xml` and SVG
+  favicon.
+- [x] 404 — designed `not-found` page in the landing voice ("This page has
+  already been handed back.") with a way back to `/`.
+- [x] Auth gate — no longer on `/`: `/sign-in` sends a signed-in visitor to
+  `/admin` and `hasSessionCookie()`/`RequireSignedOut` still guard the auth
+  screens
 - [x] `/design-system` — showcase page (hero, featured pieces, how-it-works);
   theme toggle in the header
 - [x] `/design-system/tokens` — token reference (colours, foundations,

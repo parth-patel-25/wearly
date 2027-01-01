@@ -1,7 +1,7 @@
 # Wearly — UI/UX build specification
 
 Status: approved product specification · Source: original brief, normalised
-Last updated: 2026-09-29
+Last updated: 2026-12-28
 
 This is the **product** spec: what Wearly should feel like and which screens
 exist. It is deliberately separate from `DESIGN_SYSTEM.md`, which is the
@@ -641,6 +641,91 @@ tomorrow at 5 PM", not a home address. Meetup text names the public place and
 area only. Payment notifications are not sent while payments are a placeholder.
 Chat notifications are out of scope until chat exists.
 
+### 7.13 Web marketing landing page (2026-12-28)
+
+The web root `/` is Wearly's public marketing landing page
+(`apps/web/src/features/marketing`), separate from the auth/admin app.
+`/sign-in` and `/admin` are unchanged; the root no longer redirects to sign-in
+and `/sign-in` still redirects a signed-in visitor to `/admin`.
+
+It sells the same product the app ships — no invented features, statistics,
+reviews, ratings or fake screenshots.
+
+**Concept: the handover.** The page is one piece of clothing passing from one
+person to the next: two portraits joined by a travelling rose bead, three real
+steps set on one handover route, and a 404 that says the page has already been
+handed back. Full system record: `DESIGN.md` at the repository root.
+
+**Sections, in order:**
+
+1. **Navigation** — sticky hairline header with the Wearly lockup, anchor links
+   (How it works, Occasions, The app) and a Google Play CTA. Collapses to an
+   accessible menu on mobile; skip link precedes it to `#main-content`.
+2. **Poster hero** — mono meta line, oversized "Wear it out. / Hand it back."
+   headline, a short honest description (two-day rental, public meetup), the
+   Google Play primary action and a "See how it works" anchor. A red-gown
+   portrait and a peach-dress portrait sit in an asymmetric pair above a
+   hairline with the travelling rose bead; a facts strip states the two-day
+   window and in-person meetup.
+3. **The idea** — maroon floral gown beside "One night deserves one dress. Not
+   one more." with copy about cost, space and single-wear pieces, plus two
+   definitions: for the occasion, for the wardrobe.
+4. **How it works (inverted ink band)** — "Three steps, one handover." on the
+   route line: find the piece (browse by occasion, search, filter, favourites);
+   book a two-day window and agree on a public meetup; wear it and hand it back
+   in person. The rose bead travels the line as the idle state.
+5. **Explore occasions** — editorial lookbook for Weddings, Engagements,
+   Parties, Celebrations and Special occasions, each with a real photograph,
+   an index and one line.
+6. **The app** — the real onboarding artwork and copy from the mobile app
+   ("Get Ready For Fashion With Your Own Style", "From the Wearly app",
+   `WEAR / RENT / REPEAT`) beside shipped product truths: search and filters, a
+   two-day calendar window picked in one tap, and in-person handover and
+   return. Framed as an editorial panel, never as a fabricated screenshot or
+   fake listing.
+7. **Studio showcase** — after the app panel, a quiet editorial section for
+   the studios behind the product: Timetrix (maker of Wearly, "Simple mobile &
+   web applications") and CiertoLab (partner studio, "We design, build and run
+   software"). Each studio gets its real landing-page hero capture
+   (`/marketing/studios-timetrix.webp`, `/marketing/studios-ciertolab.webp`)
+   in a clean rounded card, a role label, one-line pitch and outbound link
+   (`https://www.timetrix.in/`, `https://www.ciertolab.in/`, new tab with
+   `rel="noopener noreferrer"`).
+8. **Final CTA (rose band)** — poster line "Wear. Rent. Repeat." with the
+   Google Play action ("Get Wearly on Google Play",
+   `https://play.google.com/store/apps/details?id=com.parthpatel25.wearly`).
+   That listing remains the sole outbound product link.
+9. **Footer** — Wearly lockup, one-line description, tagline, anchor
+   navigation and the Google Play link. A studio credits row sits below the
+   navigation: Wearly is made by Timetrix, and our partner studio CiertoLab
+   designs, builds and runs web, mobile, SaaS and AI software. Both studios are
+   quiet outbound links (`https://www.timetrix.in/`,
+   `https://www.ciertolab.in/`, new tab with `rel="noopener noreferrer"`). The
+   bottom bar carries only the copyright. Privacy, terms and support contact
+   appear only when real destinations exist; none are invented.
+10. **404** — designed `not-found` page in the same voice: "This page has
+    already been handed back." with a way home.
+
+**Visual direction.** Editorial fashion-premium inside the existing design
+system: warm paper, soft rose-grey sheets, one inverted ink band and one rose
+closing band, photography-led asymmetric grids, and restrained rose accents.
+Display type uses the fluid Satoshi 500 editorial tokens (`text-editorial`,
+`text-editorial-md`); mono labels mark the route stops. No gradients,
+glassmorphism, floating-card clutter or invented screens. Every colour, radius
+and spacing value comes from existing tokens; new photography, if any, lives
+under `apps/web/public/marketing/`.
+
+**Motion.** Framer Motion is the single engine; no added animation library and
+no scroll hijack. One ease-out family; intro and scroll reveals settle once;
+the travelling bead is the only idle motion and is omitted under reduced
+motion; primary hover responses include motion, not colour alone.
+
+**SEO and social.** Title, description, Open Graph, Twitter card, canonical and
+a 1200×630 social image, plus honest `MobileApplication` JSON-LD pointing at
+the Google Play listing. Social/canonical URLs resolve from
+`NEXT_PUBLIC_SITE_URL`, falling back to localhost in development. `/robots.txt`,
+`/sitemap.xml` and an SVG favicon ship with the app shell.
+
 ### 7.11 Empty states
 
 No blank screens, ever.
@@ -754,6 +839,8 @@ Recorded so the next contributor can tell an intentional choice from a mistake.
 
 | Date | Change |
 | --- | --- |
+| 2026-12-31 | Marketing page adds a studio showcase after the app panel with real Timetrix and CiertoLab landing hero previews, plus the footer studio credits row. |
+| 2026-12-28 | Web root `/` becomes the public marketing landing page (§7.13): editorial hero, "More occasions. Less wardrobe clutter.", three-step how-it-works, Explore occasions (Weddings, Engagements, Parties, Celebrations, Special occasions), an honest app preview built from the real onboarding artwork and shipped capabilities, Google Play CTA and Timetrix attribution footer. Auth stays on `/sign-in` and `/admin`. |
 | 2026-12-22 | Mobile email verification becomes hands-free after sign-up: the code screen autofocuses its hidden input so the keyboard opens and the first slot is active on arrival, auto-submits once the sixth digit is entered, and — with Better Auth `autoSignInAfterVerification` — the verified account is signed in directly. Navigation to Home is gated on the shared session store reporting authenticated (`useVerifyCompletion` polls refetch while showing "Signing you in…"), so the guest Profile UI never flashes; a timeout shows an inline failure with retry and Go to Log In. §6.1. |
 | 2026-11-26 | Notifications added as §7.12: server-backed inbox at `/notifications` (Home bell, unread badge), settings at `/settings/notifications`, and an explain-first permission primer after the first rental request. Deep links always open the referenced booking or item; copy never carries an address, payment detail, or message content. Chat and live payment notifications stay out of scope. |
 | 2026-11-24 | Favourites confirm every completed toggle (§7.10): saving shows the success tone ("Saved — it'll be waiting in your profile", or "Saved on this device — sign in to keep it with you" as a guest), removing shows the information tone, and a failed write reverts the optimistic heart with the error tone. Copy lives in `features/favourites/lib/favourites-copy.ts`. |
