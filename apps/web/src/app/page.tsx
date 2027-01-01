@@ -3,6 +3,11 @@ import { MarketingLandingPage } from "@/features/marketing";
 import { SITE_DESCRIPTION, SITE_TITLE } from "@/features/marketing/lib/content";
 import { getSiteUrl } from "@/features/marketing/lib/seo";
 
+// The marketing landing page has no request-time data: pre-render it once at
+// build time and serve the same HTML from the CDN for every visit.
+export const dynamic = "force-static";
+export const revalidate = false;
+
 const SOCIAL_IMAGE = "/marketing/og-wearly.jpg";
 const SOCIAL_IMAGE_ALT =
   "Wearly: occasion wear for the night, handed back after.";

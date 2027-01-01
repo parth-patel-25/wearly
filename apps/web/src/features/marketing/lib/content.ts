@@ -25,6 +25,8 @@ export const HERO_FACTS = ["Two-day rental window", "Public meetup"] as const;
 export const STUDIOS = [
   {
     alt: "Timetrix landing page hero reading We build simple mobile and web applications",
+    blurDataURL:
+      "data:image/webp;base64,UklGRjIAAABXRUJQVlA4ICYAAACQAQCdASoQAAoAA8BgJaQAAudPjMAA/vaC/P7e1/v71XwDNMAAAA==",
     description:
       "Straightforward, user-friendly digital products that solve real problems without unnecessary complexity.",
     eyebrow: "05 / The maker",
@@ -37,6 +39,8 @@ export const STUDIOS = [
   },
   {
     alt: "CiertoLab landing page hero reading We design, build and run software, with mobile app previews",
+    blurDataURL:
+      "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAACwAQCdASoQAAoAA8BgJZwAAu0H6qQAAP7yO8DHBTLsGC0PG66Rd0pfTCRYuqnrJEL3gheXP7Zmiiquq84Zr5G/fhU0A+RKWuQAAA==",
     description:
       "One senior team for design, web apps, mobile apps, AI features, automation and cloud.",
     eyebrow: "06 / The partner studio",

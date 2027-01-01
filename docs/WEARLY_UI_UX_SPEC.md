@@ -720,6 +720,12 @@ no scroll hijack. One ease-out family; intro and scroll reveals settle once;
 the travelling bead is the only idle motion and is omitted under reduced
 motion; primary hover responses include motion, not colour alone.
 
+**Delivery.** `/` is forced static (SSG) at build time with no revalidation.
+The Timetrix and CiertoLab studio previews are served straight from the static
+WebP files (skipping the image optimizer), fetched eagerly at low priority so
+they never compete with the hero, and use a blurred inline placeholder so the
+cards paint immediately instead of flashing empty.
+
 **SEO and social.** Title, description, Open Graph, Twitter card, canonical and
 a 1200×630 social image, plus honest `MobileApplication` JSON-LD pointing at
 the Google Play listing. Social/canonical URLs resolve from
@@ -839,6 +845,7 @@ Recorded so the next contributor can tell an intentional choice from a mistake.
 
 | Date | Change |
 | --- | --- |
+| 2027-01-01 | Marketing `/` is explicitly static (SSG, no revalidation) with AVIF/WebP image output; the Timetrix and CiertoLab studio previews load directly from their pre-compressed WebP files eagerly at low priority with blur placeholders. |
 | 2026-12-31 | Marketing page adds a studio showcase after the app panel with real Timetrix and CiertoLab landing hero previews, plus the footer studio credits row. |
 | 2026-12-28 | Web root `/` becomes the public marketing landing page (§7.13): editorial hero, "More occasions. Less wardrobe clutter.", three-step how-it-works, Explore occasions (Weddings, Engagements, Parties, Celebrations, Special occasions), an honest app preview built from the real onboarding artwork and shipped capabilities, Google Play CTA and Timetrix attribution footer. Auth stays on `/sign-in` and `/admin`. |
 | 2026-12-22 | Mobile email verification becomes hands-free after sign-up: the code screen autofocuses its hidden input so the keyboard opens and the first slot is active on arrival, auto-submits once the sixth digit is entered, and — with Better Auth `autoSignInAfterVerification` — the verified account is signed in directly. Navigation to Home is gated on the shared session store reporting authenticated (`useVerifyCompletion` polls refetch while showing "Signing you in…"), so the guest Profile UI never flashes; a timeout shows an inline failure with retry and Go to Log In. §6.1. |

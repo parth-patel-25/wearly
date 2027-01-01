@@ -5,6 +5,11 @@ import type { NextConfig } from "next";
 const apiProxyUrl = process.env.API_PROXY_URL?.trim().replace(/\/+$/, "");
 
 const nextConfig: NextConfig = {
+  images: {
+    // Serve modern formats where the browser supports them; Next falls back
+    // to WebP/JPEG automatically.
+    formats: ["image/avif", "image/webp"],
+  },
   async rewrites() {
     // Proxy /api/* to the NestJS backend so the Better Auth session cookie
     // is set on the web origin even when the API lives on another host.

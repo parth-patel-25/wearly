@@ -50,13 +50,20 @@ export function StudiosSection() {
                     rel="noopener noreferrer"
                     target="_blank"
                   >
+                    {/* Static pre-compressed WebP: skip the optimiser so the
+                        card loads straight from the CDN, start early at low
+                        priority so it never competes with the hero, and show
+                        a blur immediately. */}
                     <Image
                       alt={studio.alt}
+                      blurDataURL={studio.blurDataURL}
                       className="h-auto w-full transition-transform duration-500 ease-out group-hover:scale-[1.02] motion-reduce:transition-none"
+                      fetchPriority="low"
                       height={900}
-                      loading="lazy"
-                      sizes="(min-width: 768px) 46vw, 92vw"
+                      loading="eager"
+                      placeholder="blur"
                       src={studio.image}
+                      unoptimized
                       width={1440}
                     />
                   </a>
