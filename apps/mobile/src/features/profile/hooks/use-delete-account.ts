@@ -4,6 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@wearly/ui-native/toast";
 import { useCallback, useState } from "react";
 import { authClient } from "@/lib/auth-client";
+import { posthog } from "@/lib/posthog";
 import { deleteOwnAccount } from "../services/account-api";
 
 /**
@@ -34,6 +35,7 @@ export function useDeleteAccount() {
     }
 
     // Past this point the account is gone, so nothing may report a failure.
+    posthog?.capture("account_deleted");
     await authClient.signOut().catch(() => undefined);
     await refreshSession().catch(() => undefined);
     await clearFavourites().catch(() => undefined);

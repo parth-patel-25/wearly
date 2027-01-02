@@ -9,6 +9,7 @@ import { Platform } from "react-native";
 import { useSession } from "@/core/providers/session-provider";
 import { markOnboardingComplete } from "@/features/welcome/lib/onboarding-storage";
 import { authClient } from "@/lib/auth-client";
+import { posthog } from "@/lib/posthog";
 import { createLogger } from "@/shared/lib/logger";
 
 const logger = createLogger("GoogleSignIn");
@@ -111,6 +112,7 @@ export function useGoogleSignIn() {
       // flashes the guest state before flipping to authenticated.
       await refreshSession();
       await markOnboardingComplete().catch(() => undefined);
+      posthog?.capture("user_signed_in", { method: "google" });
       toast.show("Welcome to Wearly", "success");
       // dismissAll pops the whole auth stack (sign-in + auth) back to the
       // tabs. router.back() only pops one screen, which stranded the user on

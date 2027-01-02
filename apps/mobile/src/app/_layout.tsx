@@ -12,14 +12,16 @@ import { HeroProvider } from "@wearly/ui-native/hero-provider";
 
 import { AppProviders } from "@wearly/ui-native/providers";
 import { ToastProvider } from "@wearly/ui-native/toast";
-import { Stack } from "expo-router";
+import { Stack, usePathname } from "expo-router";
 import { hideAsync, preventAutoHideAsync } from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
-import { useEffect } from "react";
+import { PostHogProvider } from "posthog-react-native";
+import { useEffect, useRef, type ReactNode } from "react";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { useCSSVariable, useUniwind } from "uniwind";
 
 import { useSatoshi } from "../lib/fonts";
+import { posthog } from "../lib/posthog";
 import "../global.css";
 
 // Hold the native splash until Satoshi is ready, otherwise the first frame
@@ -30,7 +32,44 @@ preventAutoHideAsync().catch(() => {
   /* splash already hidden */
 });
 
+// Wraps the app in PostHog (when configured) and records a screen view per route
+// change. Paths only, never route params, which can carry identifiers.
+function PostHogRoot({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+  const previousPathname = useRef<string | undefined>(undefined);
+
+  useEffect(() => {
+    if (previousPathname.current !== pathname) {
+      posthog?.screen(pathname, {
+        previous_screen: previousPathname.current ?? null,
+      });
+      previousPathname.current = pathname;
+    }
+  }, [pathname]);
+
+  if (!posthog) {
+    return <>{children}</>;
+  }
+
+  return (
+    <PostHogProvider
+      client={posthog}
+      autocapture={{ captureScreens: false, captureTouches: true }}
+    >
+      {children}
+    </PostHogProvider>
+  );
+}
+
 export default function RootLayout() {
+  return (
+    <PostHogRoot>
+      <RootNavigator />
+    </PostHogRoot>
+  );
+}
+
+function RootNavigator() {
   const [fontsLoaded, fontError] = useSatoshi();
   const ready = Boolean(fontsLoaded || fontError);
   // A JS style object cannot hold a CSS custom property, so the navigator's
