@@ -166,6 +166,18 @@ no `@AllowAnonymous()`):
 - `POST /api/favourites/merge` — union-insert the guest ids on sign-in, returns
   the full list; body `{ listingIds }` (≤200).
 
+**Style preferences API** (`apps/api/src/modules/preferences/`, session-scoped —
+no `@AllowAnonymous()`):
+
+- `user_preferences` table — `user_id` PK/FK → `user` (cascade), nullable
+  `styling_for` / `wears`. A missing row means both answers are unanswered.
+- `GET /api/preferences/style` — the account's style answers (`null` when
+  unanswered).
+- `PATCH /api/preferences/style` — upsert the supplied fields; omitted fields
+  are untouched.
+- `POST /api/preferences/style/merge` — fill only unanswered fields from the
+  device's guest answers on sign-in / sign-up; existing account values win.
+
 ---
 
 ## 4. Implementation plan

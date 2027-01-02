@@ -250,8 +250,10 @@ indicator at the top, `33% → 67% → 100%` across the three achievable steps
 We're getting to know your style."). The psychology is *"I've already started"*,
 not *"I have to fill out a huge form"*. Never manipulative. Answers collected
 before sign-up are reused, so an account created after onboarding starts at the
-step it actually reached; a user who skipped is asked again from the progress
-panel rather than having a gender guessed for them.
+step it actually reached; skipping Welcome explicitly leaves those steps pending
+(no answer is saved and onboarding is not marked complete), and a user who
+skipped is asked again from the progress panel rather than having a gender
+guessed for them.
 
 ---
 

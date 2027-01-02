@@ -1,36 +1,27 @@
-import type { Dispatch, ReactNode } from "react";
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useMemo,
-  useReducer,
-  useRef,
-} from "react";
+import type { ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef } from "react";
 import { authClient } from "@/lib/auth-client";
 import { posthog } from "@/lib/posthog";
+import {
+  type StyleAnswers,
+  type StyleAnswersPatch,
+  useStylePreferences,
+} from "./use-style-preferences";
 
 /**
  * Session state.
  *
- * One context, one reducer, two *local* facts: the two pre-auth personalise
- * answers. Whether there is an account and whose it is are not local facts —
- * they come from the Better Auth session (`authClient.useSession`, cookie in
- * SecureStore), so `sessionStatus`, `isAuthenticated`, `name`, `email` and
- * `image` are derived on every read and the reducer never carries them. A
- * reload keeps you signed in now.
+ * One context over two kinds of facts: the account identity, which comes from
+ * the Better Auth session (`authClient.useSession`, cookie in SecureStore), and
+ * the two style answers, which are device-local for guests and account-bound
+ * once signed in (`useStylePreferences`). `sessionStatus`, `isAuthenticated`,
+ * `name`, `email` and `image` are derived on every read; the persisted answers
+ * hydrate on cold start and merge into an account on sign-in / sign-up.
  *
  * Rentals and saved pieces are not here. Rentals belong to the account and
  * their state lives on the server; saved pieces are the neighbouring feature —
  * `features/favourites` — because they belong to an account when one exists.
  */
-
-/** Device-local state the auth session knows nothing about. */
-interface LocalState {
-  /** Answers collected before anyone was asked to sign up. */
-  stylingFor: string | null;
-  wears: string | null;
-}
 
 /**
  * Whether there is an account, kept as three states rather than a boolean.
@@ -43,7 +34,7 @@ interface LocalState {
  */
 export type SessionStatus = "pending" | "authenticated" | "unauthenticated";
 
-export interface SessionState extends LocalState {
+export interface SessionState extends StyleAnswers {
   /** The account's email, when the session exposes it. */
   email: string | null;
   /** Profile photo from the auth provider, when it exposes one. */
@@ -54,28 +45,7 @@ export interface SessionState extends LocalState {
   sessionStatus: SessionStatus;
 }
 
-export type SessionAction = {
-  style: string;
-  field: "stylingFor" | "wears";
-  type: "personalise";
-};
-
-const INITIAL: LocalState = {
-  stylingFor: null,
-  wears: null,
-};
-
-function reducer(state: LocalState, action: SessionAction): LocalState {
-  switch (action.type) {
-    case "personalise":
-      return { ...state, [action.field]: action.style };
-    default:
-      return state;
-  }
-}
-
 interface SessionApi {
-  dispatch: Dispatch<SessionAction>;
   /**
    * Re-fetch the Better Auth session and resolve only once the shared session
    * store holds the fresh data. Auth success handlers await this before
@@ -83,14 +53,22 @@ interface SessionApi {
    * `/get-session` is still in flight (the source of the post-sign-in flash).
    */
   refreshSession: () => Promise<void>;
+  /** Persist style answers locally for guests or to the account when signed in. */
+  saveStyleAnswers: (patch: StyleAnswersPatch) => Promise<void>;
   state: SessionState;
 }
 
 const SessionContext = createContext<SessionApi | null>(null);
 
 export function SessionProvider({ children }: { children: ReactNode }) {
-  const [local, dispatch] = useReducer(reducer, INITIAL);
   const { data, isPending, refetch } = authClient.useSession();
+  let sessionStatus: SessionStatus = "unauthenticated";
+  if (isPending) {
+    sessionStatus = "pending";
+  } else if (data) {
+    sessionStatus = "authenticated";
+  }
+  const { answers, saveStyleAnswers } = useStylePreferences(sessionStatus);
 
   // Identify once when the Better Auth session yields a user, reset when it
   // ends (sign-out, expiry, revoked session). Keyed on the stable user id so a
@@ -117,26 +95,20 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     }
   }, [isPending, userId, userEmail, userName]);
 
-  const state = useMemo<SessionState>(() => {
-    let sessionStatus: SessionStatus = "unauthenticated";
-    if (isPending) {
-      sessionStatus = "pending";
-    } else if (data) {
-      sessionStatus = "authenticated";
-    }
-
-    return {
-      ...local,
+  const state = useMemo<SessionState>(
+    () => ({
+      ...answers,
       email: data?.user.email ?? null,
       image: data?.user.image ?? null,
       isAuthenticated: sessionStatus === "authenticated",
       name: data?.user.name ?? null,
       sessionStatus,
-    };
-  }, [data, isPending, local]);
+    }),
+    [answers, data, sessionStatus]
+  );
   const api = useMemo<SessionApi>(
-    () => ({ dispatch, refreshSession: refetch, state }),
-    [refetch, state]
+    () => ({ refreshSession: refetch, saveStyleAnswers, state }),
+    [refetch, saveStyleAnswers, state]
   );
 
   return (

@@ -51,6 +51,10 @@
     "./schema/rentals": {
       "types": "./dist/schema/rentals.d.ts",
       "default": "./dist/schema/rentals.js"
+    },
+    "./schema/user-preferences": {
+      "types": "./dist/schema/user-preferences.d.ts",
+      "default": "./dist/schema/user-preferences.js"
     }
   },
   "main": "./dist/client.js",

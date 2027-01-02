@@ -41,15 +41,22 @@ Supported by the current app (Better Auth session + local session state).
       (`features/profile/components/profile-about.tsx`, `shared/constants/links.ts`)
 - [x] App version from the installed Expo config
       (`shared/constants/app-info.ts`)
+- [x] Account-persisted style answers — `stylingFor` / `wears` are stored in
+      `user_preferences` and read/written through `/api/preferences/style`, so
+      a reinstall, a new device, or a skipped-then-signed-up user keeps the same
+      completion. Guest answers live in the versioned onboarding record on the
+      device and merge into the account on sign-in/sign-up.
 - [x] Profile completion reaches 100% — the always-false listing step was
       removed; only achievable steps count (`features/profile/profile-progress.ts`).
-      Within one app session the two style answers are carried by
-      `SessionProvider`, so an account created after answering them starts at
-      100%. A user who skipped onboarding is not stranded: the progress panel
-      opens the same two questions in a sheet, and answering them there moves
-      the bar to 100%. The answers are not yet account-persisted; that is
-      tracked in Phase 2 below rather than guessed from the user's name or
-      appearance.
+      The two style answers are carried by `SessionProvider`, stored on the
+      device for guests and on the account (`user_preferences`) once signed in,
+      so an account created after answering them starts at 100% on every
+      device. Welcome only saves a step when its primary button is pressed;
+      Skip leaves the answers and completed flag untouched, so Profile keeps
+      the style steps pending. A user who skipped onboarding is not stranded:
+      the progress panel opens the same two questions in a sheet, and answering
+      them there moves the bar to 100%. Missing answers are never guessed from
+      the user's name or appearance.
 
 ### Configuration still required
 
@@ -84,12 +91,6 @@ stays unticked — a destination is never shown with fake data.
 - [ ] Payment methods — payment-provider-backed methods.
       Depends on: a real payment provider; the interface and placeholder exist,
       but no money moves.
-- [ ] Account-persisted style answers — store `stylingFor` / `wears` on the
-      account so a reinstall, a new device, or a skipped-then-signed-up user
-      keeps the same completion. Depends on: a `user_preferences` table (or
-      equivalent) plus a small authenticated read/write endpoint. Until then the
-      product shows the real in-session percentage and asks for missing answers
-      instead of inventing them from the user's name or gender.
 
 ~~Delivery addresses~~ — **removed from scope.** Rentals are in person: the renter
 and lender agree on a public place, and Wearly never stores a home address. If

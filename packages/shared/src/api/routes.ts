@@ -54,6 +54,10 @@ export const API_ROUTES = {
     base: "/api/notes",
     byId: (id: string) => `/api/notes/${encodeURIComponent(id)}`,
   },
+  PREFERENCES: {
+    STYLE: "/api/preferences/style",
+    STYLE_MERGE: "/api/preferences/style/merge",
+  },
   RENTALS: {
     ACCEPT: (id: string) => `/api/rentals/${encodeURIComponent(id)}/accept`,
     BASE: "/api/rentals",

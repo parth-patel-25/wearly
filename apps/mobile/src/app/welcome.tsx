@@ -10,8 +10,16 @@ import {
   markOnboardingComplete,
   readOnboardingRecord,
 } from "@features/welcome/lib/onboarding-storage";
-import { STYLING_FOR, WEARS } from "@shared/constants/style-options";
+import {
+  STYLING_FOR,
+  STYLING_FOR_VALUES,
+  type StylingFor,
+  WEARS,
+  WEARS_VALUES,
+  type Wears,
+} from "@wearly/shared/enums";
 import { Screen } from "@wearly/ui-native/screen";
+import { useToast } from "@wearly/ui-native/toast";
 import { useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { View } from "react-native";
@@ -19,71 +27,41 @@ import { View } from "react-native";
 /**
  * Welcome.
  *
- * Three steps, and they are not three of the same thing.
+ * Three steps: a fashion moment, then two questions asked like a conversation.
+ * Step 1 asks nothing and is the only gesture-driven screen; steps 2 and 3 stay
+ * tap-driven because a drag gate on a grid of answers is hostile.
  *
- * Step 1 is the fashion moment — a photograph, a headline, and a swipe to
- * continue. It is the only screen that asks nothing, which is what lets it be the
- * only screen that asks for a gesture. Steps 2 and 3 ask two questions, asked
- * like a conversation rather than a form, and they keep their tap buttons: a
- * drag gate on a screen offering four answers is hostile. Both are before any
- * account is requested, because the first thing a new user should feel is that
- * they are welcome, not that they are being onboarded.
- *
- * Picking an answer and moving on are deliberately **two** taps. Advancing in the
- * press handler would unmount the card on the same frame it was chosen, so the
- * selected state would never be seen — a choice that does not visibly register is
- * a choice the user is not sure they made, and they tap again.
- *
- * Each question opens with one answer already highlighted, so the flow can be
- * answered by simply moving on. That default is a *display* default only: it is
- * shown as chosen but never written to the session, so a user who taps straight
- * through has answered nothing and the footer keeps saying so. `Everyone` is the
- * default for the styling question because presuming a gender would be a worse
- * first impression than asking.
- *
- * The answers are stored but never used to gate anything. A prototype that
- * pretended to personalise a ranking it does not have would be exactly the fake
- * social proof the product spec forbids.
+ * Tapping an option only changes the highlight. The primary button commits the
+ * displayed answer — which is why moving on and choosing stay two separate
+ * taps — and only going through both primary buttons marks onboarding complete.
+ * Skip saves nothing and leaves onboarding incomplete, so Profile keeps the
+ * style steps pending. The highlighted defaults (`Everyone`, `Casual`) are
+ * therefore real answers only when the user confirms them with Next / Start
+ * browsing; skipping never writes them.
  */
-
 type Step = "intro" | "stylingFor" | "wears";
-
-type QuestionStep = Exclude<Step, "intro">;
 
 /** Display order of the steps, for the pager. */
 const STEPS: readonly Step[] = ["intro", "stylingFor", "wears"];
-
 const TOTAL_STEPS = STEPS.length;
-
-const DEFAULT_ANSWER: Record<QuestionStep, string> = {
-  stylingFor: "Everyone",
-  wears: "Casual",
-};
 
 export default function WelcomeScreen() {
   const router = useRouter();
-  const { dispatch, state } = useSession();
+  const toast = useToast();
+  const { saveStyleAnswers, state } = useSession();
   const [step, setStep] = useState<Step>("intro");
-  const [finishing, setFinishing] = useState(false);
-
+  const [busy, setBusy] = useState(false);
+  const [stylingPick, setStylingPick] = useState<StylingFor | null>(null);
+  const [wearsPick, setWearsPick] = useState<Wears | null>(null);
   const isIntro = step === "intro";
   const isWears = step === "wears";
-  const field: QuestionStep = isWears ? "wears" : "stylingFor";
 
-  /**
-   * What the option grid highlights. A default stands in until the user picks for
-   * themselves, so the screen is never in a state where nothing is selected.
-   */
-  const selected = state[field] ?? DEFAULT_ANSWER[field];
+  const selectedStyling =
+    stylingPick ?? state.stylingFor ?? STYLING_FOR.EVERYONE;
+  const selectedWears = wearsPick ?? state.wears ?? WEARS.CASUAL;
 
-  /**
-   * Welcome is never a destination for an account holder or a device that
-   * already finished (or skipped) it. The splash normally makes this decision,
-   * but a deep link, a restored navigation stack or a session that resolves
-   * after the splash handover must not replay onboarding. This guard is the
-   * last line of defence and lives with the screen, so the rule holds no matter
-   * how Welcome was reached.
-   */
+  // Account holders and devices that finished Welcome never replay it, even
+  // through a deep link, a restored stack or a session that resolves late.
   useEffect(() => {
     if (state.sessionStatus === "authenticated") {
       markOnboardingComplete().catch(() => undefined);
@@ -105,39 +83,40 @@ export default function WelcomeScreen() {
     };
   }, [router, state.sessionStatus]);
 
-  /** Records the answer and nothing else. Advancing is a separate, later tap. */
-  const pick = (style: string) => {
-    dispatch({ field, style, type: "personalise" });
-  };
-
-  /**
-   * Persist the completed flag before leaving. It is what stops the welcome
-   * flow from replaying on the next cold start, and it is written even when the
-   * user skipped — skipping is a decision, not an unfinished boot state.
-   */
-  const finish = useCallback(async () => {
-    if (finishing) {
+  /** Leaving via Skip saves nothing and does not mark Welcome complete. */
+  const skip = useCallback(() => {
+    if (busy) {
       return;
     }
-    setFinishing(true);
-    await markOnboardingComplete().catch(() => undefined);
     router.replace(ROUTES.home);
-  }, [finishing, router]);
+  }, [busy, router]);
 
-  const advance = () => {
-    if (isWears) {
-      finish();
+  /** Commit the displayed answer, then advance or finish the flow. */
+  const advance = async () => {
+    if (busy) {
       return;
     }
-    setStep("wears");
+    setBusy(true);
+    try {
+      if (isWears) {
+        await saveStyleAnswers({ wears: selectedWears });
+        await markOnboardingComplete().catch(() => undefined);
+        router.replace(ROUTES.home);
+        return;
+      }
+      await saveStyleAnswers({ stylingFor: selectedStyling });
+      setStep("wears");
+    } catch (error) {
+      toast.show(
+        error instanceof Error ? error.message : "Could not save your style",
+        "error"
+      );
+    } finally {
+      setBusy(false);
+    }
   };
 
-  /**
-   * Stable across renders, so the swipe gesture — which closes over it — is
-   * built once and never rebuilt mid-drag. An inline arrow here would hand the
-   * gesture a new identity on every render, and rebuilding a `Pan` while a
-   * finger is down cancels the drag it was tracking.
-   */
+  /** Stable across renders so the swipe gesture is built once, never mid-drag. */
   const goToStyling = useCallback(() => setStep("stylingFor"), []);
 
   if (isIntro) {
@@ -170,12 +149,14 @@ export default function WelcomeScreen() {
                 : `Styling for ${state.stylingFor}. You can browse without an account.`
             }
             icons={STYLING_FOR_ICONS}
-            onPrimaryPress={advance}
-            onSelect={pick}
-            onSkipPress={finish}
-            options={STYLING_FOR}
+            onPrimaryPress={() => {
+              advance().catch(() => undefined);
+            }}
+            onSelect={setStylingPick}
+            onSkipPress={skip}
+            options={STYLING_FOR_VALUES}
             primaryLabel="Next"
-            selected={selected}
+            selected={selectedStyling}
             step={STEPS.indexOf(step) + 1}
             titleLines={["Who are we", "styling for?"]}
             totalSteps={TOTAL_STEPS}
@@ -183,12 +164,14 @@ export default function WelcomeScreen() {
         ) : (
           <OnboardingQuestion
             icons={WEARS_ICONS}
-            onPrimaryPress={advance}
-            onSelect={pick}
-            onSkipPress={finish}
-            options={WEARS}
+            onPrimaryPress={() => {
+              advance().catch(() => undefined);
+            }}
+            onSelect={setWearsPick}
+            onSkipPress={skip}
+            options={WEARS_VALUES}
             primaryLabel="Start browsing"
-            selected={selected}
+            selected={selectedWears}
             step={STEPS.indexOf(step) + 1}
             titleLines={["What do you", "usually wear?"]}
             totalSteps={TOTAL_STEPS}

@@ -96,6 +96,12 @@ export {
   type RentalReasonInput,
   rentalReasonSchema,
 } from "./rental-schemas.js";
+export {
+  type StylePreferences,
+  stylePreferencesSchema,
+  type UpdateStylePreferencesInput,
+  updateStylePreferencesSchema,
+} from "./style-schemas.js";
 
 /** Shape returned by `GET /api/health`. */
 export const healthResponseSchema = z.object({
