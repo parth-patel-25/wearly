@@ -54,8 +54,10 @@ export type {
   RentalSummary,
   ReportNotificationInteractionInput,
   RevokeDeviceInput,
+  StylePreferences,
   TestNotificationInput,
   UpdateNoteInput,
   UpdateNotificationPreferencesInput,
+  UpdateStylePreferencesInput,
   UserRole,
 } from "./schemas.js";

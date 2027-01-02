@@ -10,6 +10,7 @@ import { HealthModule } from "./modules/health/health.module.js";
 import { ListingsModule } from "./modules/listings/listings.module.js";
 import { NotesModule } from "./modules/notes/notes.module.js";
 import { NotificationsModule } from "./modules/notifications/notifications.module.js";
+import { PreferencesModule } from "./modules/preferences/preferences.module.js";
 import { RentalsModule } from "./modules/rentals/rentals.module.js";
 import { StorageModule } from "./modules/storage/storage.module.js";
 
@@ -26,6 +27,7 @@ import { StorageModule } from "./modules/storage/storage.module.js";
     ListingsModule,
     NotesModule,
     NotificationsModule,
+    PreferencesModule,
     RentalsModule,
     StorageModule,
   ],

@@ -10,3 +10,4 @@ export * from "./notification-devices.js";
 export * from "./notification-events.js";
 export * from "./notification-preferences.js";
 export * from "./rentals.js";
+export * from "./user-preferences.js";

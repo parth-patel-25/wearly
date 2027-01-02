@@ -84,9 +84,13 @@ control with explicit geometry (no runtime measurement — see `DESIGN_SYSTEM.md
 accepted on this step alone. The honest footer caption sits **below** Skip and
 Next in a reserved two-line slot: choosing Women / Men / Kids can lengthen the
 sentence without moving either button, and the slot stays occupied so the
-footer never reads as a large empty gap. Welcome also re-checks the session and
-the completed flag on mount, so an account holder or a finished device can never
-replay onboarding through a deep link or a stale navigation stack.
+footer never reads as a large empty gap. Tapping an option only highlights it;
+pressing Next / Start browsing commits the displayed answer, and only going
+through both primary buttons marks onboarding complete. Skip saves nothing and
+leaves onboarding incomplete, so Profile shows the style steps as pending.
+Welcome also re-checks the session and the completed flag on mount, so an
+account holder or a finished device can never replay onboarding through a deep
+link or a stale navigation stack.
 
 **One Home.** The v1 (product-first) and v2 (story-first) variants were removed
 once v3 won: v3 is the magazine marketplace at the tab root `/(tabs)` —
@@ -125,10 +129,10 @@ The bar keeps one sliding pill across all four; see `DESIGN_SYSTEM.md` §10.
 - [ ] 19 Reviews — must ship as an honest empty state, never fabricated
 - [ ] 20 Seller profile
 - [ ] Profile completion (progressive, §6.2) — progress logic fixed in Phase 1
-  (`docs/PROFILE_PHASES.md`) and a signed-in user who skipped onboarding can
-  answer both style questions from the progress panel, so 100% is reachable
-  in-session; cross-device persistence of the answers is still pending, along
-  with the other Phase 2 profile destinations
+  (`docs/PROFILE_PHASES.md`); style answers persist on the device for guests and
+  on the account (`user_preferences`) across devices, and a signed-in user who
+  skipped onboarding can answer both questions from the progress panel so 100%
+  is reachable. Remaining Phase 2 profile destinations are still pending.
 
 ## Phase 2a — In-person rentals
 

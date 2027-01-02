@@ -1,5 +1,10 @@
 import type { OptionIconName } from "@features/welcome/components/option-card";
-import type { StylingFor, Wears } from "@shared/constants/style-options";
+import {
+  STYLING_FOR,
+  type StylingFor,
+  WEARS,
+  type Wears,
+} from "@wearly/shared/enums";
 
 /**
  * Glyphs for the two onboarding questions.
@@ -9,17 +14,20 @@ import type { StylingFor, Wears } from "@shared/constants/style-options";
  * on the flow state machine.
  */
 export const STYLING_FOR_ICONS: Record<StylingFor, OptionIconName> = {
-  Everyone: { family: "material-community", name: "account-group" },
-  Kids: { family: "fontawesome6", name: "child-reaching" },
-  Men: { family: "material-community", name: "face-man" },
-  Women: { family: "material-community", name: "face-woman" },
+  [STYLING_FOR.EVERYONE]: {
+    family: "material-community",
+    name: "account-group",
+  },
+  [STYLING_FOR.KIDS]: { family: "fontawesome6", name: "child-reaching" },
+  [STYLING_FOR.MEN]: { family: "material-community", name: "face-man" },
+  [STYLING_FOR.WOMEN]: { family: "material-community", name: "face-woman" },
 };
 
 export const WEARS_ICONS: Record<Wears, OptionIconName> = {
-  Casual: { family: "material-community", name: "tshirt-crew" },
-  Formal: { family: "material-community", name: "tie" },
-  Minimal: { family: "material-community", name: "hanger" },
-  Party: { family: "material-community", name: "party-popper" },
-  Streetwear: { family: "material-community", name: "shoe-sneaker" },
-  Traditional: { family: "material-community", name: "flower-outline" },
+  [WEARS.CASUAL]: { family: "material-community", name: "tshirt-crew" },
+  [WEARS.FORMAL]: { family: "material-community", name: "tie" },
+  [WEARS.MINIMAL]: { family: "material-community", name: "hanger" },
+  [WEARS.PARTY]: { family: "material-community", name: "party-popper" },
+  [WEARS.STREETWEAR]: { family: "material-community", name: "shoe-sneaker" },
+  [WEARS.TRADITIONAL]: { family: "material-community", name: "flower-outline" },
 };
