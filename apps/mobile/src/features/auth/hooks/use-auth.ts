@@ -9,6 +9,7 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 import { useSession } from "@/core/providers/session-provider";
 import { authClient } from "@/lib/auth-client";
+import { posthog } from "@/lib/posthog";
 import { useGoogleSignIn } from "./use-google-sign-in";
 
 export type SocialProvider = "facebook" | "google";
@@ -68,6 +69,7 @@ export function useAuth() {
     // only in the splash, closes the race where a slow boot hands the user to
     // Welcome just as the session becomes authenticated.
     await markOnboardingComplete().catch(() => undefined);
+    posthog?.capture("user_signed_in", { method: "email" });
     const name = data?.user.name;
     toast.show(name ? `${greeting}, ${name}` : greeting, "success");
     // dismissAll pops the whole auth stack (sign-in + auth) back to the tabs.
@@ -86,6 +88,7 @@ export function useAuth() {
       toast.show(error.message ?? "Could not create the account", "error");
       return;
     }
+    posthog?.capture("user_signed_up", { method: "email" });
     toast.show(`We emailed a code to ${values.email}`, "success");
     router.push(verifyEmailFor(values.email));
   };
@@ -117,6 +120,7 @@ export function useAuth() {
       // does not flash guest state while /get-session is still in flight.
       await refreshSession();
       await markOnboardingComplete().catch(() => undefined);
+      posthog?.capture("user_signed_in", { method: provider });
       toast.show("Welcome to Wearly", "success");
       // dismissAll pops the whole auth stack (sign-in + auth) back to the tabs.
       router.dismissAll();

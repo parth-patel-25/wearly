@@ -2,6 +2,7 @@ import { openExternal } from "@features/profile/lib/open-external";
 import { SUPPORT_EMAIL } from "@shared/constants/links";
 import { Button } from "@wearly/ui-native/button";
 import { useToast } from "@wearly/ui-native/toast";
+import { posthog } from "@/lib/posthog";
 
 interface ReportListingProps {
   listingId: string;
@@ -22,6 +23,7 @@ export function ReportListing({ listingId, title }: ReportListingProps) {
   }
 
   const report = async () => {
+    posthog?.capture("listing_reported", { listing_id: listingId });
     const subject = encodeURIComponent(`Report listing: ${title}`);
     const body = encodeURIComponent(
       `Listing ID: ${listingId}\n\nWhat is wrong with this listing or lender?\n`

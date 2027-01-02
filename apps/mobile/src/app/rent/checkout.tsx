@@ -19,6 +19,8 @@ import { useToast } from "@wearly/ui-native/toast";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { ScrollView, View } from "react-native";
+import { appLog } from "@/lib/app-logger";
+import { posthog } from "@/lib/posthog";
 
 const apiBase = process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:4000";
 
@@ -71,10 +73,23 @@ export default function ReviewRequestScreen() {
     onError: (cause) => {
       const message =
         cause instanceof Error ? cause.message : "Could not send the request.";
+      appLog.error("rental request failed", {
+        listing_id: draft.pieceId ?? null,
+      });
       setError(message);
       toast.show(message, "error");
     },
     onSuccess: (rental) => {
+      posthog?.capture("rental_requested", {
+        days: quote?.days,
+        listing_id: draft.pieceId,
+        rental_id: rental.id,
+        total_rupees: quote?.totalRupees,
+      });
+      appLog.info("rental requested", {
+        listing_id: draft.pieceId ?? null,
+        rental_id: rental.id,
+      });
       clear();
       router.replace(confirmedFor(rental.id));
     },

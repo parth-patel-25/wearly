@@ -10,7 +10,9 @@ import { Text } from "@wearly/ui-native/text";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Image, ScrollView, View } from "react-native";
+import { appLog } from "@/lib/app-logger";
 import { authClient } from "@/lib/auth-client";
+import { posthog } from "@/lib/posthog";
 
 export default function ReviewScreen() {
   const router = useRouter();
@@ -56,6 +58,18 @@ export default function ReviewScreen() {
       if (result.error || !result.data) {
         throw new Error(result.error?.message ?? "Failed to publish");
       }
+      posthog?.capture("listing_published", {
+        category: draft.category,
+        condition: draft.condition,
+        listing_id: result.data.id,
+        photo_count: draft.photos.length,
+        price_per_day: draft.pricePerDay,
+        size: draft.size,
+      });
+      appLog.info("listing published", {
+        listing_id: result.data.id,
+        photo_count: draft.photos.length,
+      });
       await queryClient.invalidateQueries({ queryKey: ["my-listings"] });
       await queryClient.invalidateQueries({ queryKey: ["public-listings"] });
       router.push({
@@ -63,6 +77,7 @@ export default function ReviewScreen() {
         pathname: "/list/published",
       });
     } catch (e) {
+      appLog.error("listing publish failed", { category: draft.category });
       setError(
         e instanceof Error ? e.message : "Failed to publish. Please try again."
       );

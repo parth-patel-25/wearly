@@ -1,6 +1,14 @@
 import type { Dispatch, ReactNode } from "react";
-import { createContext, useContext, useMemo, useReducer } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useReducer,
+  useRef,
+} from "react";
 import { authClient } from "@/lib/auth-client";
+import { posthog } from "@/lib/posthog";
 
 /**
  * Session state.
@@ -83,6 +91,31 @@ const SessionContext = createContext<SessionApi | null>(null);
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [local, dispatch] = useReducer(reducer, INITIAL);
   const { data, isPending, refetch } = authClient.useSession();
+
+  // Identify once when the Better Auth session yields a user, reset when it
+  // ends (sign-out, expiry, revoked session). Keyed on the stable user id so a
+  // session refetch for the same user never re-identifies. PII goes on the
+  // person, never the distinct id.
+  const userId = data?.user.id;
+  const userEmail = data?.user.email;
+  const userName = data?.user.name;
+  const identifiedId = useRef<string | null>(null);
+  useEffect(() => {
+    if (isPending) {
+      return;
+    }
+    if (userId) {
+      if (identifiedId.current !== userId) {
+        identifiedId.current = userId;
+        posthog?.identify(userId, {
+          $set: { email: userEmail, name: userName },
+        });
+      }
+    } else if (identifiedId.current !== null) {
+      identifiedId.current = null;
+      posthog?.reset();
+    }
+  }, [isPending, userId, userEmail, userName]);
 
   const state = useMemo<SessionState>(() => {
     let sessionStatus: SessionStatus = "unauthenticated";

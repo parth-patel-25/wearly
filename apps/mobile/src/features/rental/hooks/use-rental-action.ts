@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { RentalDetail } from "@wearly/shared/api/types";
 import { useCallback, useState } from "react";
+import { posthog } from "@/lib/posthog";
 import { rentalKeys } from "./use-rentals";
 
 /**
@@ -23,6 +24,10 @@ export function useRentalAction() {
     },
     onSuccess: (rental) => {
       setError(null);
+      posthog?.capture("rental_action_completed", {
+        rental_id: rental.id,
+        status: rental.status,
+      });
       queryClient.setQueryData(rentalKeys.detail(rental.id), rental);
       queryClient.invalidateQueries({ queryKey: rentalKeys.all });
     },

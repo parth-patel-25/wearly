@@ -12,6 +12,7 @@ import {
   useState,
 } from "react";
 import { AppState } from "react-native";
+import { posthog } from "@/lib/posthog";
 import { FAVOURITES_COPY, showFavouriteToast } from "../lib/favourites-copy";
 import {
   clearFavourites,
@@ -150,6 +151,10 @@ export function FavouritesProvider({ children }: { children: ReactNode }) {
         const call = saved ? removeFavourite(id) : saveFavourite(id);
         call
           .then(() => {
+            posthog?.capture(saved ? "listing_unsaved" : "listing_saved", {
+              listing_id: id,
+              storage: "account",
+            });
             showFavouriteToast(toast.show, !saved, "account");
             return queryClient.invalidateQueries({ queryKey: FAVOURITES_KEY });
           })
@@ -163,7 +168,13 @@ export function FavouritesProvider({ children }: { children: ReactNode }) {
       const next = toggleId(previous, id);
       setLocalIds(next);
       writeFavourites(next)
-        .then(() => showFavouriteToast(toast.show, next.includes(id), "device"))
+        .then(() => {
+          posthog?.capture(
+            next.includes(id) ? "listing_saved" : "listing_unsaved",
+            { listing_id: id, storage: "device" }
+          );
+          showFavouriteToast(toast.show, next.includes(id), "device");
+        })
         .catch(() => {
           setLocalIds(previous);
           toast.show(FAVOURITES_COPY.failed, "error");

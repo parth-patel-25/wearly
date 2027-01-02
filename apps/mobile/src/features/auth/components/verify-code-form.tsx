@@ -15,6 +15,7 @@ import type { FieldErrors } from "react-hook-form";
 import { Controller, useForm } from "react-hook-form";
 import { Pressable, TextInput, View } from "react-native";
 import { authClient } from "@/lib/auth-client";
+import { posthog } from "@/lib/posthog";
 import { OtpSlots } from "./otp-slots";
 import { VerifyCodeActions } from "./verify-code-actions";
 
@@ -60,6 +61,7 @@ export function VerifyCodeForm({ email }: VerifyCodeFormProps) {
           inputRef.current?.focus();
           return;
         }
+        posthog?.capture("email_verified");
         // The email is verified; wait for the shared session store to report
         // authenticated before navigating, so Profile never flashes guest UI.
         startSigningIn();

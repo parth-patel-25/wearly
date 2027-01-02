@@ -7,6 +7,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@wearly/ui-native/toast";
 import { useCallback, useState } from "react";
 import { authClient } from "@/lib/auth-client";
+import { posthog } from "@/lib/posthog";
 
 /**
  * Sign out.
@@ -38,6 +39,7 @@ export function useSignOut() {
         toast.show(error.message ?? "Could not sign out", "error");
         return false;
       }
+      posthog?.capture("user_signed_out");
       await refreshSession();
       // Rentals are account data, not device data. Dropping the cache on the
       // way out means the next account never sees a frame of the previous
